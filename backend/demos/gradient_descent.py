@@ -22,7 +22,7 @@ _b_ols     = float(np.mean(_y))
 _theta_ols = float(np.dot(_X, _y) / np.dot(_X, _X))
 
 # ── Constants ─────────────────────────────────────────────────────────────────
-_THETA_START = _theta_ols - 2.5          # fixed "wrong" starting slope for 1-D GD
+_THETA_START = -1.0                      # fixed "wrong" starting slope for 1-D GD
 _B_START_2D  = _b_ols + 2.5             # match slope deviation so 2-D path is genuinely 2-D
 _N_STEPS     = 50
 # With Hessian=2, convergence needs α < 1.

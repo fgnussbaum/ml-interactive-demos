@@ -1,0 +1,104 @@
+<section id="demo-anomaly_detection" class="demo-section">
+  <h2>Anomaly Detection</h2>
+  <aside class="callout-label">
+    Can a machine flag unusual server behavior without ever being told what "unusual" means? This is the unsupervised setting.<br>
+    Synthetic server response-time logs &nbsp;·&nbsp; 400 training requests, 100 held-out test requests
+  </aside>
+
+  <!-- Dataset selector -->
+  <div class="ad-controls">
+    <label>
+      Dataset:
+      <select id="ad-scenario-select">
+        <option value="unimodal" selected>Single mode</option>
+        <option value="bimodal">Two modes</option>
+        <option value="drifting">Drifting distribution</option>
+        <option value="contaminated">Contaminated training</option>
+      </select>
+    </label>
+  </div>
+
+  <!-- Panel 1: Statistical Baseline -->
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-title">1 · The Statistical Baseline</span>
+      <label>
+        Z-score threshold:&nbsp;<strong id="ad-z-val">2.5</strong>&thinsp;&sigma;
+        <input type="range" id="ad-z-slider">
+      </label>
+      <span id="ad-z-flagged" class="ad-flag-count">— flagged on training set</span>
+    </div>
+    <div class="ad-if-row">
+      <div id="ad-scatter-baseline"></div>
+      <div id="ad-hist-baseline"></div>
+    </div>
+    <aside class="callout-label">
+      Flag if |value &minus; mean| / std &gt; threshold. Mean and std are computed
+      from training data only. Dashed lines show the current flag boundary.
+    </aside>
+  </div>
+
+  <aside id="ad-nudge-bimodal" class="callout-warning hidden">
+    The two-mode data has a sparse dead zone around 0.40. What would happen to anomalous values in this zone when using z-score thresholds?
+  </aside>
+
+  <aside id="ad-nudge-drifting" class="callout-warning hidden">
+    Training data is stable at &asymp;&thinsp;0.30. The held-out test data has a <strong>gradually drifting mean</strong> (0.30 &rarr; 0.52). Will both detectors show increasing anomaly scores? 
+    Reveal the test set below to see how concept drift plays out.
+  </aside>
+
+  <aside id="ad-nudge-contaminated" class="callout-warning hidden">
+    The training set contains <strong>10% contaminations/anomalies</strong> (latencies &asymp;&thinsp;0.70 mixed into &ldquo;normal&rdquo; data). How does this affect our best intend to "train only on good data"?
+  </aside>
+
+  <!-- Panel 2: Isolation Forest -->
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-title">2 · Isolation Forest</span>
+      <label>
+        IF threshold:&nbsp;<strong id="ad-if-val">95</strong>th&thinsp;percentile
+        <input type="range" id="ad-if-slider">
+      </label>
+      <span id="ad-if-flagged" class="ad-flag-count">— flagged on training set</span>
+    </div>
+    <div class="ad-if-row">
+      <div id="ad-scatter-if"></div>
+      <div id="ad-hist-if"></div>
+    </div>
+    <aside class="callout-label">
+      Unlike z-score, Isolation Forest does not measure distance from the mean. It measures how isolated a point is. Random splits of the feature space isolate sparse points in fewer steps, yielding a high anomaly score. With one feature, each split is simply a random threshold on the value axis - the score is the average isolation depth across 100 such random trees. The histogram shows the score distribution of training data. The default threshold is the 95th percentile of those scores. Drag the slider to see how the flagged region changes.
+    </aside>
+  </div>
+
+  <aside class="callout-label">
+    Both detectors were calibrated on training data only. Click below to reveal the held-out test set and compare how well each generalises.
+  </aside>
+
+  <!-- Panel 3: Hold-Out Evaluation -->
+  <div class="panel">
+    <span class="panel-title">3 · Hold-Out Evaluation</span>
+    <div class="panel-head">
+      <button id="ad-btn-reveal">Reveal test data</button>
+    </div>
+    <div id="ad-panel4-chart" class="hidden"></div>
+    <div id="ad-eval-note" class="callout-label hidden"></div>
+    <div id="ad-metrics" class="two-col hidden">
+      <div id="ad-metrics-z"></div>
+      <div id="ad-metrics-if"></div>
+    </div>
+  </div>
+
+  <!-- Panel 4: Threshold Optimizer (hidden until test revealed) -->
+  <div id="ad-threshold-panel" class="panel hidden">
+    <span class="panel-title">4 · Threshold Optimizer</span>
+    <aside class="callout-label">
+      Precision, Recall, and F1 across all threshold values — evaluated on the revealed test set.
+      The dashed red line marks your current threshold; the dotted blue line marks the F1-optimal value.
+      Drag either slider above to see where your choice lands.
+    </aside>
+    <div class="two-col">
+      <div id="ad-opt-z"></div>
+      <div id="ad-opt-if"></div>
+    </div>
+  </div>
+</section>

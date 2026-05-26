@@ -6,11 +6,11 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch, Rectangle
-import numpy as np
 import seaborn as sns
 from fastapi import APIRouter
 from pydantic import BaseModel
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import classification_report as _skl_report
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder
 from sklearn.tree import DecisionTreeClassifier
@@ -24,7 +24,7 @@ router = APIRouter()
 
 _FEATURES    = ['bill_length_mm', 'bill_depth_mm', 'flipper_length_mm', 'body_mass_g']
 _CLASS_NAMES = ['Adelie', 'Chinstrap', 'Gentoo']
-_COLORS      = ['#e84040', '#4682b4', '#2ca02c']   # Adelie · Chinstrap · Gentoo
+_COLORS      = ['#1f77b4', '#ff7f0e', '#2ca02c']   # standard matplotlib tab10
 _FEAT_SHORT  = {
     'bill_length_mm':    'bill length',
     'bill_depth_mm':     'bill depth',
@@ -49,10 +49,15 @@ _X_train, _X_test, _y_train, _y_test, _X_all, _y_all = _load()
 
 # ── Tree diagram: custom stacked-bar renderer ─────────────────────────────────
 
-def _tree_src(clf: DecisionTreeClassifier) -> str:
-    """Render tree with one stacked class-distribution bar per node."""
+def _tree_src(clf: DecisionTreeClassifier, *, compact: bool = False) -> str:
+    """Render tree with one stacked class-distribution bar per node.
+
+    compact=True suppresses per-node text and tightens spacing; used for depth >= 4
+    where the tree is too wide for labels to be readable anyway.
+    """
     t        = clf.tree_
-    V_SPACE  = 1.5
+    V_SPACE  = 0.85 if compact else 1.1
+    LEAF_W   = 0.70 if compact else 0.95
     BAR_W    = 0.75
     BAR_H    = 0.28
 
@@ -78,7 +83,7 @@ def _tree_src(clf: DecisionTreeClassifier) -> str:
     max_d    = max(node_depth)
 
     fig, ax = plt.subplots(
-        figsize=(max(4.5, n_leaves * 0.95), max(2.5, (max_d + 1) * V_SPACE))
+        figsize=(max(4.5, n_leaves * LEAF_W), max(2.0 if compact else 2.5, (max_d + 1) * V_SPACE))
     )
     ax.set_xlim(-0.7, n_leaves - 0.3)
     ax.set_ylim(-max_d * V_SPACE - 0.72, 0.68)
@@ -88,7 +93,8 @@ def _tree_src(clf: DecisionTreeClassifier) -> str:
         cx    = x_pos[node]
         cy    = -node_depth[node] * V_SPACE
         vals  = t.value[node][0]
-        total = float(vals.sum())
+        total = float(vals.sum())   # proportions for bar widths
+        n     = int(t.n_node_samples[node])
 
         # Stacked horizontal bar
         x0 = cx - BAR_W / 2
@@ -105,8 +111,9 @@ def _tree_src(clf: DecisionTreeClassifier) -> str:
             (cx - BAR_W / 2, cy - BAR_H / 2), BAR_W, BAR_H,
             facecolor='none', edgecolor='#777', linewidth=0.7,
         ))
-        ax.text(cx, cy - BAR_H / 2 - 0.04, f'({int(total)})',
-                ha='center', va='top', fontsize=6.5, color='#555')
+        if not compact:
+            ax.text(cx, cy - BAR_H / 2 - 0.04, f'n={n}',
+                    ha='center', va='top', fontsize=7.0, color='#444')
 
         if t.children_left[node] != _sklearn_tree.TREE_LEAF:
             feat = _FEATURES[t.feature[node]]
@@ -136,121 +143,92 @@ def _tree_src(clf: DecisionTreeClassifier) -> str:
 
 # ── Decision boundary helper ──────────────────────────────────────────────────
 
-def _boundary_png_b64(clf: Any, feature_x: str, feature_y: str) -> str:
-    """Train a 2-feature version of clf and return a base64 PNG boundary plot."""
+def _render_boundary_png(clf_2feat: Any, feature_x: str, feature_y: str) -> str:
+    """Render decision boundary for a classifier already fitted on exactly 2 features.
+
+    Uses all data (train + test) for scatter so points match the pairplot canvas.
+    """
     xi     = _FEATURES.index(feature_x)
     yi     = _FEATURES.index(feature_y)
-    X_pair = _X_train[:, [xi, yi]]
-
-    if isinstance(clf, RandomForestClassifier):
-        clf2 = RandomForestClassifier(n_estimators=clf.n_estimators, random_state=42)
-    else:
-        clf2 = DecisionTreeClassifier(
-            max_depth=clf.max_depth,
-            min_samples_leaf=clf.min_samples_leaf,
-            random_state=42,
-        )
-    clf2.fit(X_pair, _y_train)
+    X_pair = _X_all[:, [xi, yi]]   # all data — consistent with canvas scatter
 
     fig, ax = plt.subplots(figsize=(4.5, 3.8))
     decision_boundaries(
-        clf2, X_pair, _y_train,
+        clf_2feat, X_pair, _y_all,
         feature_names=[feature_x, feature_y],
         target_name='species',
         class_names=_CLASS_NAMES,
         ax=ax,
         colors={'classes': [None, None, None, _COLORS], 'tile_alpha': 0.35},
     )
-    plt.tight_layout()
+    ax.axis('off')
+    if ax.get_legend() is not None:
+        ax.get_legend().remove()
+    plt.tight_layout(pad=0)
     buf = io.BytesIO()
     fig.savefig(buf, format='png', dpi=90, bbox_inches='tight')
     plt.close(fig)
     return base64.b64encode(buf.getvalue()).decode()
 
 
-# ── Root caption ──────────────────────────────────────────────────────────────
-
-def _root_caption(clf: DecisionTreeClassifier) -> str:
-    t          = clf.tree_
-    feat       = _FEATURES[t.feature[0]]
-    thresh     = t.threshold[0]
-    left_idx   = t.children_left[0]
-    right_idx  = t.children_right[0]
-    left_n     = int(t.n_node_samples[left_idx])
-    right_n    = int(t.n_node_samples[right_idx])
-    left_vals  = t.value[left_idx][0]
-    right_vals = t.value[right_idx][0]
-    left_dom   = _CLASS_NAMES[int(np.argmax(left_vals))]
-    left_pct   = 100.0 * float(np.max(left_vals)) / float(left_vals.sum())
-    right_dom  = _CLASS_NAMES[int(np.argmax(right_vals))]
-    right_pct  = 100.0 * float(np.max(right_vals)) / float(right_vals.sum())
-    return (
-        f"Root: {feat} ≤ {thresh:.2f} → {left_n} samples "
-        f"(mostly {left_dom}, {left_pct:.0f}%) "
-        f"| > {thresh:.2f} → {right_n} samples "
-        f"(mostly {right_dom}, {right_pct:.0f}%)"
-    )
-
-
 # ── Pydantic models ───────────────────────────────────────────────────────────
 
 class TrainRequest(BaseModel):
-    max_depth:        int = 3
-    min_samples_leaf: int = 5
-    feature_x:        str = 'bill_depth_mm'
-    feature_y:        str = 'flipper_length_mm'
+    max_depth: int = 3
 
 
 class DepthResult(BaseModel):
-    depth:       int
-    tree_src:    str
-    boundary_png:str
-    train_acc:   float
-    test_acc:    float
+    depth:     int
+    tree_src:  str
+    train_acc: float
+    test_acc:  float
 
 
 class TrainResponse(BaseModel):
     depths:              list[DepthResult]
     feature_importances: dict[str, float]
-    root_caption:        str
-    scatter_x:           list[float]
-    scatter_y:           list[float]
-    scatter_species:     list[int]
+    report:              dict
 
 
-class RFRequest(BaseModel):
-    feature_x: str = 'bill_depth_mm'
-    feature_y: str = 'flipper_length_mm'
+class ScatterResponse(BaseModel):
+    scatter:      dict[str, list]   # feature name → float list; 'species' → int list
+    class_names:  list[str]
+    class_colors: list[str]
+
+
+class BoundaryRequest(BaseModel):
+    feature_x:  str
+    feature_y:  str
+    model_type: str = 'dt'   # 'dt' or 'rf'
+    depth:      int = 3      # DT only
+
+
+class BoundaryResponse(BaseModel):
+    boundary_png: str
 
 
 class RFResponse(BaseModel):
-    boundary_png:        str
     train_acc:           float
     test_acc:            float
     feature_importances: dict[str, float]
+    report:              dict
 
 
 # ── Endpoints ─────────────────────────────────────────────────────────────────
 
 @router.post('/train', response_model=TrainResponse)
 def train(req: TrainRequest) -> TrainResponse:
-    depths:     list[DepthResult]          = []
-    first_clf:  DecisionTreeClassifier | None = None
-    last_clf:   DecisionTreeClassifier | None = None
+    depths:   list[DepthResult]          = []
+    last_clf: DecisionTreeClassifier | None = None
 
     for d in range(1, req.max_depth + 1):
-        clf = DecisionTreeClassifier(
-            max_depth=d, min_samples_leaf=req.min_samples_leaf, random_state=42,
-        )
+        clf = DecisionTreeClassifier(max_depth=d, random_state=42)
         clf.fit(_X_train, _y_train)
-        if first_clf is None:
-            first_clf = clf
         last_clf = clf
 
         depths.append(DepthResult(
             depth=d,
-            tree_src=_tree_src(clf),
-            boundary_png=_boundary_png_b64(clf, req.feature_x, req.feature_y),
+            tree_src=_tree_src(clf, compact=(d >= 4)),
             train_acc=round(float(clf.score(_X_train, _y_train)), 4),
             test_acc=round(float(clf.score(_X_test, _y_test)), 4),
         ))
@@ -259,30 +237,79 @@ def train(req: TrainRequest) -> TrainResponse:
         f: round(float(v), 4)
         for f, v in zip(_FEATURES, last_clf.feature_importances_)
     }
-    xi = _FEATURES.index(req.feature_x)
-    yi = _FEATURES.index(req.feature_y)
 
-    return TrainResponse(
-        depths=depths,
-        feature_importances=importances,
-        root_caption=_root_caption(first_clf),
-        scatter_x=[float(v) for v in _X_all[:, xi]],
-        scatter_y=[float(v) for v in _X_all[:, yi]],
-        scatter_species=[int(v) for v in _y_all],
+    raw = _skl_report(_y_test, last_clf.predict(_X_test),
+                      target_names=_CLASS_NAMES, output_dict=True, zero_division=0)
+    report = {
+        'classes': [
+            {
+                'name':      name,
+                'precision': round(raw[name]['precision'], 3),
+                'recall':    round(raw[name]['recall'], 3),
+                'f1':        round(raw[name]['f1-score'], 3),
+                'support':   int(raw[name]['support']),
+            }
+            for name in _CLASS_NAMES
+        ],
+        'accuracy': round(float(raw['accuracy']), 4),
+    }
+
+    return TrainResponse(depths=depths, feature_importances=importances, report=report)
+
+
+@router.get('/scatter', response_model=ScatterResponse)
+def scatter() -> ScatterResponse:
+    data: dict[str, list] = {
+        f: [float(v) for v in _X_all[:, i]]
+        for i, f in enumerate(_FEATURES)
+    }
+    data['species'] = [int(v) for v in _y_all]
+    return ScatterResponse(scatter=data, class_names=_CLASS_NAMES, class_colors=_COLORS)
+
+
+@router.post('/boundary', response_model=BoundaryResponse)
+def boundary(req: BoundaryRequest) -> BoundaryResponse:
+    xi     = _FEATURES.index(req.feature_x)
+    yi     = _FEATURES.index(req.feature_y)
+    X_pair = _X_train[:, [xi, yi]]
+
+    if req.model_type == 'rf':
+        clf = RandomForestClassifier(n_estimators=100, random_state=42)
+    else:
+        clf = DecisionTreeClassifier(max_depth=req.depth, random_state=42)
+    clf.fit(X_pair, _y_train)
+
+    return BoundaryResponse(
+        boundary_png=_render_boundary_png(clf, req.feature_x, req.feature_y)
     )
 
 
 @router.post('/train-rf', response_model=RFResponse)
-def train_rf(req: RFRequest) -> RFResponse:
+def train_rf() -> RFResponse:
     rf = RandomForestClassifier(n_estimators=100, random_state=42)
     rf.fit(_X_train, _y_train)
     importances = {
         f: round(float(v), 4)
         for f, v in zip(_FEATURES, rf.feature_importances_)
     }
+    raw = _skl_report(_y_test, rf.predict(_X_test),
+                      target_names=_CLASS_NAMES, output_dict=True, zero_division=0)
+    report = {
+        'classes': [
+            {
+                'name':      name,
+                'precision': round(raw[name]['precision'], 3),
+                'recall':    round(raw[name]['recall'], 3),
+                'f1':        round(raw[name]['f1-score'], 3),
+                'support':   int(raw[name]['support']),
+            }
+            for name in _CLASS_NAMES
+        ],
+        'accuracy': round(float(raw['accuracy']), 4),
+    }
     return RFResponse(
-        boundary_png=_boundary_png_b64(rf, req.feature_x, req.feature_y),
         train_acc=round(float(rf.score(_X_train, _y_train)), 4),
         test_acc=round(float(rf.score(_X_test, _y_test)), 4),
         feature_importances=importances,
+        report=report,
     )

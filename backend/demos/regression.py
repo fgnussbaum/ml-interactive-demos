@@ -10,8 +10,6 @@ router = APIRouter()
 
 class FitRequest(BaseModel):
     points: list[list[float]]
-    show_ls: bool = True
-    show_rr: bool = False
 
 
 class LineResult(BaseModel):
@@ -32,22 +30,18 @@ def fit(req: FitRequest) -> FitResponse:
 
     pts = np.array(req.points, dtype=float)
     xs, ys = pts[:, 0], pts[:, 1]
-    response = FitResponse()
 
-    if req.show_ls:
-        slope, intercept = ls_solve(xs, ys)
-        response.ls = LineResult(
+    def line_result(slope: float, intercept: float) -> LineResult:
+        return LineResult(
             slope=slope,
             intercept=intercept,
             residuals=(ys - (slope * xs + intercept)).tolist(),
         )
 
-    if req.show_rr:
-        slope, intercept = rr_solve(xs, ys)
-        response.rr = LineResult(
-            slope=slope,
-            intercept=intercept,
-            residuals=(ys - (slope * xs + intercept)).tolist(),
-        )
+    ls_slope, ls_intercept = ls_solve(xs, ys)
+    rr_slope, rr_intercept = rr_solve(xs, ys)
 
-    return response
+    return FitResponse(
+        ls=line_result(ls_slope, ls_intercept),
+        rr=line_result(rr_slope, rr_intercept),
+    )

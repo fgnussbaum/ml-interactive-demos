@@ -1,0 +1,62 @@
+<section id="demo-kmeans" class="demo-section">
+  <h2>K-Means Clustering</h2>
+  <aside class="callout-label">
+    How does an algorithm find groups in unlabeled data without knowing the answer in advance?
+    &nbsp;·&nbsp; Synthetic 2D points &nbsp;·&nbsp; 5 presets
+  </aside>
+
+  <div class="panel">
+    <span class="panel-title">1 · Run K-Means</span>
+    <div class="panel-head">
+      <label>Scenario:
+        <select id="km-dataset">
+          <option value="blobs" selected>Blobs (3)</option>
+          <option value="overlapping">Overlapping</option>
+          <option value="rings">Rings</option>
+          <option value="many_blobs">Many blobs (5)</option>
+          <option value="unequal">Unequal sizes</option>
+        </select>
+      </label>
+    </div>
+    <div class="km-scatter-controls-row">
+      <div id="km-scatter"></div>
+      <div class="km-controls-sidebar">
+        <div id="km-step-label" class="km-step-label">Click Initialize/Step to place initial centroids.</div>
+        <label>K =&nbsp;<strong id="km-k-val">3</strong>
+          <input type="range" id="km-k" min="1" max="8" value="3">
+        </label>
+        <div class="km-ctrl-row">
+          <button id="km-btn-reinit">Initialize</button>
+          <button id="km-btn-reinit-pp">Initialize with k-means++</button>
+        </div>
+        <div class="km-ctrl-row">
+          <button id="km-btn-step">Step</button>
+          <button id="km-btn-run">Run</button>
+        </div>
+        <aside class="callout-label hidden" id="km-reinit-nudge">
+          K-means doesn't always converge to the same solution. Try a new initialization to see this in action.
+        </aside>
+        <label><input type="checkbox" id="km-voronoi-toggle"> Show Voronoi cells</label>
+      </div>
+    </div>
+  </div>
+
+  <button id="km-btn-show-metrics" class="btn-secondary">Evaluate k: Elbow &amp; Silhouette Metrics</button>
+
+  <div class="panel hidden" id="km-metrics-panel">
+    <span class="panel-title">2 · How Many Clusters?</span>
+    <aside class="callout-label">
+      These scores use optimized KMeans (5 random starts). Your step-through above uses just one run for clarity. Results may differ.
+    </aside>
+    <div class="two-col">
+      <div id="km-elbow"></div>
+      <div id="km-silhouette"></div>
+    </div>
+    <aside class="callout-label">
+      <strong>Elbow curve</strong>: inertia (total within-cluster variance) drops sharply then flattens; the bend suggests a good k.
+      <br>
+      <strong>Silhouette</strong>: measures how much closer each point is to its own cluster than to the nearest other cluster; ranges from −1 to +1. Higher is better, above 0.5 is strong.
+    </aside>
+    <div id="km-metrics-summary" class="callout-label" style="margin-bottom:0.5rem"></div>
+  </div>
+</section>

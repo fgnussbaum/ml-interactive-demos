@@ -8,31 +8,53 @@
   <link rel="stylesheet" href="/css/style_shared.css">
   <!-- link all demo-specific css-->
   <link rel="stylesheet" href="/css/gradient_descent.css">
-  <link rel="stylesheet" href="/css/regression.css">
   <link rel="stylesheet" href="/css/overfitting.css">
+  <link rel="stylesheet" href="/css/regression.css">
   <link rel="stylesheet" href="/css/classification.css">
   <link rel="stylesheet" href="/css/decision_tree.css">
+  <link rel="stylesheet" href="/css/regularized_regression.css">
+  <link rel="stylesheet" href="/css/kmeans.css">
+  <link rel="stylesheet" href="/css/anomaly_detection.css">
+  <link rel="stylesheet" href="/css/start.css">
 </head>
 <body>
+  <button id="sidebar-toggle" aria-label="Toggle sidebar">‹</button>
   <nav id="sidebar">
-    <div class="sidebar-title">ML Demos</div>
+    <a href="#" data-demo="start" class="sidebar-title">ML Demos</a>
     <ul>
-      <li><a href="#" data-demo="gradient_descent">Gradient Descent</a></li>
-      <li><a href="#" data-demo="regression">Regression</a></li>
-      <li><a href="#" data-demo="overfitting">Overfitting</a></li>
-      <li><a href="#" data-demo="classification">Classification</a></li>
-      <li><a href="#" data-demo="decision_tree">Decision Tree</a></li>
+      <li>
+        <details open>
+          <summary>Regression</summary>
+          <ul>
+            <li><a href="#" data-demo="regression">Loss Functions</a></li>
+            <li><a href="#" data-demo="gradient_descent">Gradient Descent</a></li>
+            <li><a href="#" data-demo="overfitting">Under- & Overfitting</a></li>
+            <li><a href="#" data-demo="regularized_regression">Regularization</a></li>
+          </ul>
+        </details>
+      </li>
+      <li>
+        <details open>
+          <summary>Classification</summary>
+          <ul>
+            <li><a href="#" data-demo="classification">Treshold & Metrics</a></li>
+            <li><a href="#" data-demo="decision_tree">Decision Trees</a></li>
+          </ul>
+        </details>
+      </li>
+      <li>
+        <details open>
+          <summary>Unsupervised</summary>
+          <ul>
+            <li><a href="#" data-demo="kmeans">K-Means Clustering</a></li>
+            <li><a href="#" data-demo="anomaly_detection">Anomaly Detection</a></li>
+          </ul>
+        </details>
+      </li>
     </ul>
   </nav>
 
   <main id="content">
-    <div id="start-page">
-      <h1>ML Interactive Demos</h1>
-      <p>Hands-on visualizations for core machine learning concepts.
-        <br> Select a demo from the sidebar to get started.</p>
-        <br>--<br>
-        <p>Happy learning, happy life!</p>
-    </div>
   </main>
 
   <script src="/js/lib/plotly-2.35.0.min.js"></script>

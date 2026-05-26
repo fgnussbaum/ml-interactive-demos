@@ -1,14 +1,14 @@
-fastapi
-uvicorn[standard]
+fastapi==0.136.3
+uvicorn[standard]==0.47.0
 
-numpy
-scipy
-scikit-learn
-pandas
+numpy==2.4.4
+scikit-learn==1.8.0
+matplotlib==3.10.8
+seaborn==0.13.2
+
+dtreeviz==2.3.2
+
+python-dotenv==1.2.2
 
 ## later
-# shap
-python-multipart
-
-# graphviz # winget install graphviz
-dtreeviz
+python-multipart==0.0.29  # needed by FastAPI for form data

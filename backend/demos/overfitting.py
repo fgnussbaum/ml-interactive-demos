@@ -69,6 +69,23 @@ class GenerateResponse(BaseModel):
     x_range: list[float]
 
 
+class VariabilityRequest(BaseModel):
+    scenario: str = "cubic"
+    train_pct: float = 0.8
+    n_splits: int = 100
+
+
+class VariabilityDegreeResult(BaseModel):
+    degree: int
+    train_rmses: list[float]
+    test_rmses: list[float]
+
+
+class VariabilityResponse(BaseModel):
+    results: list[VariabilityDegreeResult]
+    n_splits: int
+
+
 @router.post("/generate", response_model=GenerateResponse)
 def generate(req: GenerateRequest) -> GenerateResponse:
     """Pre-generate N_POINTS once (shuffled); split first train_pct% as train."""
@@ -116,7 +133,7 @@ def generate(req: GenerateRequest) -> GenerateResponse:
     fits: list[FitResult] = []
     test_rmses: list[float] = []
 
-    for deg in range(1, _MAX_DEGREE + 1):
+    for deg in range(0, _MAX_DEGREE + 1):
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             coeffs = np.polyfit(train_x, train_y, deg)
@@ -136,7 +153,7 @@ def generate(req: GenerateRequest) -> GenerateResponse:
             curve_y=curve_y_vals.tolist(),
         ))
 
-    best_degree = int(np.argmin(test_rmses)) + 1
+    best_degree = int(np.argmin(test_rmses))
 
     return GenerateResponse(
         train_x=train_x.tolist(),
@@ -149,3 +166,61 @@ def generate(req: GenerateRequest) -> GenerateResponse:
         best_degree=best_degree,
         x_range=[x_min, x_max],
     )
+
+
+@router.post("/variability", response_model=VariabilityResponse)
+def variability(req: VariabilityRequest) -> VariabilityResponse:
+    """Compute per-split train/test RMSE across n_splits independent training draws."""
+    cfg = _SCENARIOS[req.scenario]
+    x_min, x_max = cfg["x_range"]
+    true_fn = cfg["true_fn"]
+
+    # per_deg[deg] = {'train': [rmse_split0, ...], 'test': [...]}
+    per_deg: list[dict[str, list[float]]] = [{'train': [], 'test': []} for _ in range(_MAX_DEGREE + 1)]
+
+    x_low_frac: float | None = cfg.get("x_low_fraction")
+
+    for i in range(req.n_splits):
+        rng = np.random.default_rng(cfg["seed"] * 100 + i)
+
+        if x_low_frac is not None:
+            x_inner_min, x_inner_max = cfg["x_inner_range"]
+            n_low = round(_N_POINTS * x_low_frac)
+            n_high = _N_POINTS - n_low
+            x_inner = rng.uniform(x_inner_min, x_inner_max, n_low)
+            rng.shuffle(x_inner)
+            n_left = n_high // 2
+            n_right = n_high - n_left
+            x_outer = np.concatenate([
+                rng.uniform(x_min, x_inner_min, n_left),
+                rng.uniform(x_inner_max, x_max, n_right),
+            ])
+            rng.shuffle(x_outer)
+            all_x = np.concatenate([x_inner, x_outer])
+        else:
+            all_x = rng.uniform(x_min, x_max, _N_POINTS)
+            rng.shuffle(all_x)
+
+        all_y = true_fn(all_x) + rng.normal(0, cfg["noise_std"], _N_POINTS)
+        n_train = round(_N_POINTS * req.train_pct)
+        train_x, test_x = all_x[:n_train], all_x[n_train:]
+        train_y, test_y = all_y[:n_train], all_y[n_train:]
+
+        for deg in range(0, _MAX_DEGREE + 1):
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                coeffs = np.polyfit(train_x, train_y, deg)
+            train_rmse = float(np.sqrt(np.mean((train_y - np.polyval(coeffs, train_x)) ** 2)))
+            test_rmse = float(np.sqrt(np.mean((test_y - np.polyval(coeffs, test_x)) ** 2)))
+            per_deg[deg]['train'].append(round(train_rmse, 4))
+            per_deg[deg]['test'].append(round(test_rmse, 4))
+
+    results = [
+        VariabilityDegreeResult(
+            degree=deg,
+            train_rmses=per_deg[deg]['train'],
+            test_rmses=per_deg[deg]['test'],
+        )
+        for deg in range(0, _MAX_DEGREE + 1)
+    ]
+    return VariabilityResponse(results=results, n_splits=req.n_splits)

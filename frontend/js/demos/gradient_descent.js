@@ -2,13 +2,14 @@
   // ── Constants ─────────────────────────────────────────────────────────────
   const C_CURVE   = '#888888';
   const C_LINE    = '#e84040';
-  const C_OLS     = '#2ca02c';
   const C_ARROW   = '#e07b39';
+  const C_OLS     = '#2ca02c';
+  const C_MARKER   = '#1a1a8c';
   const C_DATA    = '#4a9eff';
   const C_PATH    = '#1a1a8c';
   const ANIM_MS   = 120;
   const PLOTLY_CFG = { responsive: true, displayModeBar: false };
-
+  
   // ── State ─────────────────────────────────────────────────────────────────
   const state = {
     theta:      0,
@@ -114,7 +115,7 @@
       // Seed the path with just the starting dot; update the start marker
       Plotly.restyle('gd-contour', {
         x: [[s0.intercept_2d]], y: [[s0.slope_2d]], mode: ['markers'],
-      }, [1]);
+      }, [2]);
       Plotly.restyle('gd-contour', { x: [[s0.intercept_2d]], y: [[s0.slope_2d]] }, [3]);
     }
   }
@@ -329,15 +330,23 @@
         x: d.b_range,
         y: d.slope_range,
         z: d.contour_z,
-        colorscale: 'YlOrRd',
-        reversescale: true,
+        colorscale: 'Inferno',
+        reversescale: false,
         showscale: true,
         colorbar: { title: { text: 'MSE' }, thickness: 14, len: 0.8 },
         contours: { showlabels: true, labelfont: { size: 9 } },
         hovertemplate: 'b=%{x:.3f}<br>θ=%{y:.3f}<br>MSE=%{z:.5f}<extra></extra>',
         name: 'MSE',
       },
-      // GD path (trace 1 — updated incrementally during animation)
+      // OLS minimum (trace 1)
+      {
+        x: [d.intercept_ols], y: [d.theta_ols],
+        mode: 'markers', type: 'scatter',
+        marker: { symbol: 'star', size: 16, color: C_OLS, line: { color: '#fff', width: 1 } },
+        name: 'OLS min',
+        hovertemplate: 'OLS: b=%{x:.4f}<br>θ=%{y:.4f}<extra></extra>',
+      },
+      // GD path (trace 2 — updated incrementally during animation)
       {
         x: path2d.map(s => s.intercept_2d),
         y: path2d.map(s => s.slope_2d),
@@ -347,29 +356,21 @@
         marker: { color: C_PATH, size: 5 },
         name: 'GD path', showlegend: false,
       },
-      // OLS minimum (trace 2)
-      {
-        x: [d.intercept_ols], y: [d.theta_ols],
-        mode: 'markers', type: 'scatter',
-        marker: { symbol: 'star', size: 16, color: C_OLS, line: { color: '#fff', width: 1 } },
-        name: 'OLS min',
-        hovertemplate: 'OLS: b=%{x:.4f}<br>θ=%{y:.4f}<extra></extra>',
-      },
       // start marker (trace 3 — updated by loadTrajectory to reflect actual run origin)
       {
         x: [d.b_start_2d], y: [d.theta_start],
         mode: 'markers+text', type: 'scatter',
-        marker: { symbol: 'x-thin', size: 12, color: C_LINE, line: { color: C_LINE, width: 2.5 } },
-        text: ['start'], textposition: 'top right', textfont: { size: 10, color: C_LINE },
+        marker: { symbol: 'x-thin', size: 12, color: C_MARKER, line: { color: C_MARKER, width: 2.5 } },
+        text: ['start'], textposition: 'top right', textfont: { size: 10, color: C_MARKER },
         name: 'start', showlegend: false,
       },
     ];
 
     const layout = {
       margin: { l: 64, r: 80, t: 16, b: 52 },
-      height: 360,
+      height: 500,
       xaxis: { title: 'intercept (b)' },
-      yaxis: { title: 'slope (θ)' },
+      yaxis: { title: 'slope (θ)', scaleanchor: 'x', scaleratio: 1 },
       legend: { orientation: 'h', y: -0.18, x: 0 },
       paper_bgcolor: '#fff', plot_bgcolor: '#fff',
     };
@@ -389,7 +390,7 @@
       x: [path.map(s => s.intercept_2d)],
       y: [path.map(s => s.slope_2d)],
       mode: [path.length > 1 ? 'lines+markers' : 'markers'],
-    }, [1]);
+    }, [2]);
   }
 
   // ── Client-side math (avoids round-trips for slider updates) ──────────────
@@ -435,7 +436,7 @@
     state.gdStep     = 0;
     state.ghostTheta = null;
     if (state.ready.contour) {
-      Plotly.restyle('gd-contour', { x: [[]], y: [[]], mode: ['markers'] }, [1]);
+      Plotly.restyle('gd-contour', { x: [[]], y: [[]], mode: ['markers'] }, [2]);
     }
   }
 

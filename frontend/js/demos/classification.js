@@ -50,7 +50,7 @@
     }
     const total = probs.length;
     const acc   = total > 0 ? (TP + TN) / total : 0;
-    const prec  = (TP + FP) > 0 ? TP / (TP + FP) : 0;
+    const prec  = (TP + FP) > 0 ? TP / (TP + FP) : null;
     const rec   = (TP + FN) > 0 ? TP / (TP + FN) : 0;
     return { TP, FP, TN, FN, acc, prec, rec };
   }
@@ -58,9 +58,9 @@
   function precomputeCurves(probs, labels) {
     const thresholds = [], accuracy = [], precision = [], recall = [];
     for (let i = 0; i <= THRESH_STEPS; i++) {
-      const t = i / THRESH_STEPS;
-      const m = computeMetrics(probs, labels, t);
-      thresholds.push(t);
+      const τ = i / THRESH_STEPS;
+      const m = computeMetrics(probs, labels, τ);
+      thresholds.push(τ);
       accuracy.push(m.acc);
       precision.push(m.prec);
       recall.push(m.rec);
@@ -118,10 +118,10 @@
     ctx.font = '11px system-ui';
     ctx.fillStyle = C_NEG;
     ctx.textAlign = 'left';
-    if (tx > PAD_L + 50) ctx.fillText('← predict ○', PAD_L + 4, 14);
+    if (tx > PAD_L + 50) ctx.fillText('← predict ○', PAD_L + 4, 27);
     ctx.fillStyle = C_POS;
     ctx.textAlign = 'right';
-    if (tx < W - PAD_R - 50) ctx.fillText('predict ■ →', W - PAD_R - 4, 14);
+    if (tx < W - PAD_R - 50) ctx.fillText('predict ■ →', W - PAD_R - 4, 27);
 
     // Dots
     const maxStack = Math.max(...state.bins.map(b => b.stackPos), 0);
@@ -180,12 +180,17 @@
     ctx.closePath();
     ctx.fill();
 
-    // Threshold label
-    ctx.fillStyle   = '#333';
-    ctx.font        = 'bold 12px system-ui';
-    ctx.textAlign   = 'center';
-    const labelX = Math.max(PAD_L + 24, Math.min(tx, W - PAD_R - 24));
-    ctx.fillText(`t = ${state.threshold.toFixed(2)}`, labelX, H - 22);
+    // Threshold label — top, right of line when space allows, else left
+    ctx.fillStyle = '#333';
+    ctx.font      = 'bold 12px system-ui';
+    const TEXT_W  = 60;  // approx pixel width of "τ = 0.00"
+    if (tx + 6 + TEXT_W <= W - PAD_R) {
+      ctx.textAlign = 'left';
+      ctx.fillText(`τ = ${state.threshold.toFixed(2)}`, tx + 6, 13);
+    } else {
+      ctx.textAlign = 'right';
+      ctx.fillText(`τ = ${state.threshold.toFixed(2)}`, Math.max(PAD_L + TEXT_W, tx - 6), 13);
+    }
   }
 
   function drawCross(x, y, r) {
@@ -200,39 +205,90 @@
   // ── Metrics chart (Plotly) ────────────────────────────────────────────────
   function initChart() {
     const { thresholds, accuracy, precision, recall } = state.curves;
-    const t = state.threshold;
+    const τ = state.threshold;
 
     const traces = [
-      { x: thresholds, y: accuracy,  name: 'Accuracy',  line: { color: '#2ca02c', width: 2 } },
+      { x: thresholds, y: accuracy,  name: 'Accuracy',  line: { color: '#111',    width: 2 } },
       { x: thresholds, y: precision, name: 'Precision', line: { color: C_POS,     width: 2 } },
       { x: thresholds, y: recall,    name: 'Recall',    line: { color: C_NEG,     width: 2 } },
     ];
 
     const layout = {
       height: 220,
-      margin: { t: 10, r: 20, b: 40, l: 44 },
+      margin: { t: 36, r: 20, b: 40, l: 44 },
       xaxis: { title: 'Threshold', range: [0, 1], tickformat: '.1f' },
       yaxis: { range: [0, 1.05], tickformat: '.2f' },
-      legend: { orientation: 'h', y: -0.28 },
-      shapes: [thresholdShape(t)],
+      legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: 1.18, yanchor: 'bottom' },
+      shapes: [thresholdShape(τ)],
       paper_bgcolor: 'rgba(0,0,0,0)',
       plot_bgcolor:  '#fafafa',
     };
 
     Plotly.newPlot('cl-metrics-chart', traces, layout, { displayModeBar: false, responsive: true });
+    initPRChart();
     state.chart = true;
   }
 
-  function thresholdShape(t) {
+  function thresholdShape(τ) {
     return {
-      type: 'line', x0: t, x1: t, y0: 0, y1: 1,
+      type: 'line', x0: τ, x1: τ, y0: 0, y1: 1,
       xref: 'x', yref: 'paper',
       line: { color: '#333', width: 2, dash: 'dot' },
     };
   }
 
-  function updateChartThreshold(t) {
-    Plotly.relayout('cl-metrics-chart', { shapes: [thresholdShape(t)] });
+  function updateChartThreshold(τ) {
+    Plotly.relayout('cl-metrics-chart', { shapes: [thresholdShape(τ)] });
+    updatePRChart(τ);
+  }
+
+  // ── Precision-Recall chart (Plotly) ───────────────────────────────────────
+  function prCurveTrace() {
+    const { precision, recall } = state.curves;
+    const pts = recall.map((r, i) => ({ r, p: precision[i] })).filter(pt => pt.p !== null);
+    return {
+      x: pts.map(pt => pt.r),
+      y: pts.map(pt => pt.p),
+      mode: 'lines',
+      line: { color: '#555', width: 2 },
+      showlegend: false,
+    };
+  }
+
+  function prMarkerPoint(τ) {
+    const { precision, recall } = state.curves;
+    const idx = Math.min(Math.round(τ * THRESH_STEPS), THRESH_STEPS);
+    const p = precision[idx];
+    return p !== null ? { r: recall[idx], p } : null;
+  }
+
+  function prMarkerTrace(τ) {
+    const pt = prMarkerPoint(τ);
+    return {
+      x: pt ? [pt.r] : [],
+      y: pt ? [pt.p] : [],
+      mode: 'markers',
+      marker: { color: C_POS, size: 10, line: { color: '#fff', width: 2 } },
+      showlegend: false,
+    };
+  }
+
+  const PR_LAYOUT = {
+    height: 220,
+    margin: { t: 36, r: 20, b: 40, l: 44 },
+    xaxis: { title: 'Recall',    range: [0, 1], tickformat: '.1f' },
+    yaxis: { title: 'Precision', range: [0, 1.05], tickformat: '.2f' },
+    paper_bgcolor: 'rgba(0,0,0,0)',
+    plot_bgcolor:  '#fafafa',
+  };
+
+  function initPRChart() {
+    Plotly.newPlot('cl-pr-chart', [prCurveTrace(), prMarkerTrace(state.threshold)], PR_LAYOUT, { displayModeBar: false, responsive: true });
+  }
+
+  function updatePRChart(τ) {
+    const pt = prMarkerPoint(τ);
+    Plotly.restyle('cl-pr-chart', { x: [pt ? [pt.r] : []], y: [pt ? [pt.p] : []] }, [1]);
   }
 
   // ── DOM update ────────────────────────────────────────────────────────────
@@ -285,8 +341,8 @@
     const rect = canvas.getBoundingClientRect();
     const clientX = e.touches ? e.touches[0].clientX : e.clientX;
     const x = clientX - rect.left;
-    const t = (x - PAD_L) / (canvas.width - PAD_L - PAD_R);
-    return Math.max(0, Math.min(1, t));
+    const τ = (x - PAD_L) / (canvas.width - PAD_L - PAD_R);
+    return Math.max(0, Math.min(1, τ));
   }
 
   canvas.addEventListener('mousedown', e => { dragging = true; onMove(e); });
@@ -350,21 +406,22 @@
       const { thresholds, accuracy, precision, recall } = state.curves;
       Plotly.react('cl-metrics-chart',
         [
-          { x: thresholds, y: accuracy,  name: 'Accuracy',  line: { color: '#2ca02c', width: 2 } },
+          { x: thresholds, y: accuracy,  name: 'Accuracy',  line: { color: '#111',    width: 2 } },
           { x: thresholds, y: precision, name: 'Precision', line: { color: C_POS,     width: 2 } },
           { x: thresholds, y: recall,    name: 'Recall',    line: { color: C_NEG,     width: 2 } },
         ],
         {
           height: 220,
-          margin: { t: 10, r: 20, b: 40, l: 44 },
+          margin: { t: 36, r: 20, b: 40, l: 44 },
           xaxis: { title: 'Threshold', range: [0, 1], tickformat: '.1f' },
           yaxis: { range: [0, 1.05], tickformat: '.2f' },
-          legend: { orientation: 'h', y: -0.28 },
+          legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: 1.18, yanchor: 'bottom' },
           shapes: [thresholdShape(state.threshold)],
           paper_bgcolor: 'rgba(0,0,0,0)',
           plot_bgcolor:  '#fafafa',
         }
       );
+      Plotly.react('cl-pr-chart', [prCurveTrace(), prMarkerTrace(state.threshold)], PR_LAYOUT);
     }
     updateChartThreshold(state.threshold);
   }
