@@ -1,0 +1,65 @@
+.about-page {
+  max-width: 680px;
+}
+
+.about-header {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.about-header h1 {
+  font-size: clamp(1.4rem, 2vw, 2rem);
+  font-weight: 700;
+  margin: 0;
+}
+
+.about-back {
+  font-size: 0.9rem;
+  color: #00662c;
+  text-decoration: none;
+}
+
+.about-back:hover { text-decoration: underline; }
+
+/* Card treatment echoes the start-page cards: white panel, subtle border,
+   green left accent. */
+.about-section {
+  margin-bottom: 1.25rem;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-left: 3px solid #00662c;
+  border-radius: 0 6px 6px 0;
+  padding: 1rem 1.25rem;
+}
+
+.about-section h2 {
+  font-size: clamp(0.9rem, 0.95vw, 1.1rem);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #00662c;
+  margin-bottom: 0.75rem;
+}
+
+.about-section p {
+  font-size: 0.95rem;
+  color: #444;
+  margin-bottom: 0.5rem;
+}
+
+.about-list {
+  list-style: disc;
+  padding-left: 1.25rem;
+  font-size: 0.95rem;
+  color: #444;
+  line-height: 1.8;
+}
+
+.about-list a {
+  color: #00662c;
+  text-decoration: none;
+}
+
+.about-list a:hover { text-decoration: underline; }

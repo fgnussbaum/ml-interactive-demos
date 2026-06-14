@@ -1,0 +1,233 @@
+# Dataset registry for the Model Progression game.
+#
+# Each entry describes one raw dataset with a single class binning.
+# Declarative metadata lives here; the raw->labels logic that YAML cannot
+# express (numeric binning, ARFF decode, value remaps) lives in a
+# DatasetPreprocessor subclass in datasets.py, referenced by the `preprocessor`
+# name string (mirroring how guards.py predicates are named from config.yaml).
+#
+# Display fields (blurb / intro / cost_labels / citation) feed the dataset
+# picker. Key stats (sample count, feature count, class distribution) are NOT
+# stored here - they are derived from the data so they can never drift.
+#
+# Cost polarity (the "event" the business pays to recover) is declared as
+# EXACTLY ONE of:
+#   positive_classes: [...]   # the event classes; everything else is the safe default
+#   negative_classes: [...]   # the safe default class(es); everything else is the event
+# The unspecified side is the complement.
+#
+# labels (optional): remap raw target values to class names before encoding.
+
+thyroid:
+  title: "Thyroid screening"
+  unit_noun: patient
+  blurb: "Catch rare thyroid disease hidden in a mostly-healthy population."
+  intro: >-
+    You are a data scientist at a medical lab where the numbers mostly look reassuring -
+    and that, it turns out, is precisely the problem. Most patients are healthy, so a lazy classifier can boast a fine accuracy score while missing every sick person in the room.
+    Your job is to find the rare cases before they walk out the door, without sending every healthy patient off for an expensive referral. Two lessons are waiting: start with the simplest model that earns its keep, and measure what the business actually cares about.
+  eda_callout: >-
+    Figures don't lie, but liars figure - and these charts are here to keep you honest.
+    Study the class balance and the feature separability before you decide anything.
+  eda_callout_title: "Survey the Territory"
+  eda_note: >-
+    The twenty columns go by numbers - not a conspiracy, just a dataset that arrived without introduction.
+    <em>V1</em> is age, <em>V2</em> sex. <em>V3 through V13</em> are binary flags: medications taken, conditions noted, surgical history.
+    Then come the blood measurements - TSH (<em>V15</em>), total thyroxine TT4 (<em>V19</em>), and thyroxine uptake T4U (<em>V21</em>),
+    each paired with a flag for whether the test was run at all. <em>V17</em> held T3, but was removed before training. The real medical experts know better, but you now just have to work with this.
+  game_callout: >-
+    There are three kinds of lies: lies, damned lies, and accuracy scores on imbalanced data. Your task: train a classifier that catches every sick thyroid patient it can, without bankrupting the lab on unnecessary
+    referrals. Start simple, then earn complexity one rung at a time.
+  game_callout_title: "Your Mission"
+  game_note: "Catch the sick patients; do not bankrupt the lab. Earn each rung of complexity before reaching for the next."
+  citation: "UCI / OpenML thyroid-ann"
+  cost_labels:
+    fn:       "Missing a sick patient costs"
+    fp:       "An unnecessary referral costs"
+    fn_short: "Miss sick"
+    fp_short: "Flag healthy"
+  cost_defaults: {fn: 10, fp: 1}
+  # Post-train callout quips. Routed by bucket; two variants each so the
+  # player sees different text on repeated plays. Observation line is always
+  # appended verbatim by the generator.
+  node_descriptions:
+    baseline_trained: "Baseline logged. Train the simplest real split — a stump that picks one clinical value to separate sick from healthy."
+    stump_trained: "Stump logged. Train a depth-4 tree for four levels of clinical decision rules."
+    tree_d4_trained: "One more rung on the ladder: train the Random Forest."
+    branch_advanced_trees: "Train a cost-aware variant: each is one change off a model already in your log. The cost sliders set the class weights."
+  quips:
+    baseline_first:
+      - "High accuracy, not a single sick patient caught. At a screening lab, that is not a result - it is an alibi."
+      - "The model predicted healthy for everyone and scored admirably. The rare cases walked out the door."
+    rose_large:
+      - "The sick column has something to say for itself now, and the cost column agrees."
+      - "More sick patients caught before they left the building, and the referral bill moved in the right direction."
+    rose_large_mixed:
+      - "More sick patients caught - but the referral bill climbed too. Sensitivity up, specificity down. One dial moved the other."
+      - "F1 jumped. Cost followed in the wrong direction. The model is catching more sick patients at the price of more unnecessary referrals."
+    rose_small:
+      - "A careful improvement, honestly earned where the sick are already rare."
+      - "A modest gain. A careful doctor would ask whether the next rung does better - and at what cost."
+    rose_small_mixed:
+      - "A marginal gain in sick patients caught, but the lab is paying more per catch now."
+      - "The sick column moved a little. The cost column moved in the opposite direction."
+    flat:
+      - "More complexity arrived and found the model had already said what it had to say."
+      - "The new model found the same patients the old one did. That is information, not failure."
+    flat_cost_down:
+      - "F1 held still, but the cost of running this screen dropped. The cost structure is doing what it is supposed to."
+      - "Same patients found, lower cost per screening run. Sometimes the business cares more about which errors you make than how many."
+    fell:
+      - "Fewer sick patients caught than before. At a screening lab, that is the wrong direction."
+      - "F1 dropped. On an imbalanced dataset that means the rare class got worse treatment, not better."
+    cost_lever:
+      - "The model now knows a missed patient costs ten times an unnecessary referral. That changes the arithmetic."
+      - "Cost weights on. For the first time, the training loop has an opinion about which mistakes are expensive."
+    threshold_lever:
+      - "Move the threshold and watch the business cost follow. That is the second lever - different from the weights."
+      - "The threshold trades false alarms for missed sick patients. Weights and threshold are two separate dials."
+    trap:
+      - "You cannot tell what helped if you change two things at once. That is not caution. That is science."
+      - "The simplest model that earns its keep is worth more than the most powerful one that might."
+  source:
+    file: thyroid_ann.csv          # cached CSV (preferred)
+    arff: phposACMs.arff           # local ARFF fallback
+    openml: thyroid-ann            # last-resort download
+  preprocessor: thyroid
+  # Binary (sick / healthy): 1=hyperfunction, 2=hypothyroid -> sick; 3=normal -> normal.
+  labels: {"1": sick, "2": sick, "3": normal}
+  negative_classes: [normal]
+
+wine:
+  title: "Wine quality (red)"
+  unit_noun: wine
+  blurb: "Flag premium red wines from lab tests - where the labels themselves are noisy."
+  intro: >-
+    You run quality control at a winery where the final word on a bottle comes from a
+    panel of human tongues. Now tongues, as any honest sommelier will admit, disagree
+    with themselves on a Tuesday. Eleven lab measurements are all you have to predict a
+    score that is as much mood as chemistry. Flag the premium bottles before they sell for table-wine prices, but know going in that there is a ceiling on what the data can tell you: when the labels carry noise, no model can climb above it. Watch macro-F1, not accuracy: Accuracy will flatter a model that has given up on the premium shelf entirely.
+  eda_callout: >-
+    The difference between the right wine and the almost-right wine is the difference
+    between lightning and a lightning bug. Study the premium threshold and the feature
+    rankings - the data has an opinion, if you know where to look.
+  eda_callout_title: "Study the Evidence"
+  eda_note: >-
+    Eleven measurements, none of them requiring a palate. <em>Alcohol</em> carries the most signal - not a surprising finding,
+    given that strength and quality tend to travel together in red wine. <em>Volatile acidity</em> ranks second; too much acetic acid
+    and a wine starts to remember it is, at bottom, fermented grape juice. The remaining nine features offer diminishing returns.
+    Keep in mind that the labels came from human tasters who did not always agree, and no model climbs above a ceiling the labels themselves set.
+  game_callout: >-
+    Apprentice, a word before you touch anything. Part of the secret of success in life is to eat what you like and let the food fight it out inside - but a winery cannot afford such philosophy. Your task: flag the premium bottles from eleven lab measurements before they are sold short, without crying premium on every unremarkable barrel.
+    The labels are noisy; a hard ceiling awaits. Find it before you overspend on
+    complexity.
+  game_callout_title: "A Word Before You Begin"
+  game_note: "Flag the premium bottles before they sell short, without crying premium on every barrel. Noisy labels set a ceiling - find it before overspending on complexity."
+  citation: "Cortez et al. / Kaggle WineQT"
+  cost_labels:
+    fn:       "Selling a premium wine as table wine costs"
+    fp:       "Bottling a mediocre wine as premium costs"
+    fn_short: "Undersell good"
+    fp_short: "Overcall"
+  cost_defaults: {fn: 5, fp: 1}
+  node_descriptions:
+    baseline_trained: "Baseline logged. Train the simplest real split: a stump that picks one chemistry value to separate premium from ordinary."
+    stump_trained: "Stump logged. Train a depth-4 tree for four levels of chemistry rules."
+    tree_d4_trained: "One more rung on the ladder. Train the Random Forest."
+    branch_advanced_trees: "Train a cost-aware variant. Each is one change off a model already in your log. The cost sliders set the class weights."
+  quips:
+    baseline_first:
+      - "Called every bottle table wine and scored well. The cellar has a different opinion."
+      - "Accuracy looks respectable when most bottles are ordinary. The premium ones are not most bottles."
+    rose_large:
+      - "More premium bottles caught before they sold for table prices, and the underselling cost dropped with them."
+      - "A real improvement - the model is finding the signal the labels only partly contain, and the cost column agrees."
+    rose_large_mixed:
+      - "More premium bottles flagged, but the winery is also bottling more mediocre ones as premium. One metric won a battle the other metric lost."
+      - "F1 jumped. Cost followed in the wrong direction. The model is reaching further and grabbing mistakes along the way."
+    rose_small:
+      - "A marginal gain, honestly won from labels that would rather argue than agree."
+      - "Small progress. Given that the labels are partly mood and partly chemistry, that is not nothing."
+    rose_small_mixed:
+      - "A small gain in premium detection, offset by more false calls. The tradeoff is visible now."
+      - "The premium column moved a little. The cost column moved in the opposite direction."
+    flat:
+      - "The ceiling introduced itself. Human taste scores do not negotiate with complexity."
+      - "More model, same bottles mislabeled. The noise was in the labels all along - parameters cannot fix that."
+    flat_cost_down:
+      - "F1 held still, but the cost of underselling dropped. The model is not finding more premium bottles, but it is making fewer expensive mistakes."
+      - "Same macro-F1, lower bottling cost. Sometimes the business cares more about which errors you make than how many."
+    fell:
+      - "The model overcalled and the cost followed. Crying premium on every barrel is its own problem."
+      - "F1 dropped. On a noisy dataset, a drop means the model is chasing label noise instead of signal."
+    cost_lever:
+      - "The model now knows underselling a premium bottle hurts more than bottling a mediocre one as premium. The arithmetic changed."
+      - "Cost weights on. The training loop finally knows which mistake the winery cannot afford."
+    threshold_lever:
+      - "Move the threshold and watch which bottles cross the premium line. That is the second lever - the training never touched it."
+      - "The threshold trades false alarms for missed premiums. Different from class weights; worth knowing both."
+    trap:
+      - "One change at a time. Otherwise you cannot tell whether it was the model or the method that moved the needle."
+      - "Reach for the forest first and you will never know whether the stump already did the job."
+  source:
+    file: WineQT.csv               # Kaggle WineQT red set (no download fallback)
+  preprocessor: wine
+  # Binary (premium / table): quality >= 7 -> good; else not_good.
+  positive_classes: [good]
+
+seeds:
+  title: "Wheat seeds"
+  unit_noun: kernel
+  blurb: "Sort wheat kernels into three varieties from microscope geometry measurements."
+  intro: >-
+    You work at a grain processing lab where every kernel must be sorted before it reaches the mill. Kama, Rosa, and Canadian wheat look much alike to the naked eye, but under the microscope their geometry tells a plain story - if you know which measurements count. A decision tree will settle most kernels without ceremony; the trouble starts at
+    the boundary, where varieties politely refuse to stand apart. All three matter equally here; the mill does not care which variety ended up in the wrong bin.
+  eda_callout: >-
+    The secret of getting ahead is getting started - but it helps to know your Kama
+    from your Rosa before you open the gate. Study the separability scores: they will
+    tell you which features are earning their keep.
+  eda_callout_title: "Know Your Kernels"
+  eda_note: >-
+    Seven geometric measurements of a wheat kernel. <em>A</em> is area, <em>P</em> perimeter, <em>LK</em> kernel length, <em>WK</em> width,
+    <em>LKG</em> the length of the groove running down its spine. <em>C</em> is compactness - area relative to the square of the perimeter,
+    the one feature that required someone to do arithmetic. <em>A_Coef</em> is the asymmetry coefficient, measuring how lopsided
+    the kernel sits. The three varieties overlap at the boundary more than the geometry suggests, which is exactly where the interesting errors happen.
+  game_callout: >-
+    Now then! Get your facts first, then you can distort them as much as you please - but at the grain mill, distortion costs you a bin of the wrong wheat. Your task: sort Kama, Rosa, and Canadian wheat from seven microscope measurements, and earn every last point of macro-F1. From seeds, trees grow - start
+    with the simplest one before you call in the forest. And keep in mind: all three varieties matter equally - do not let the majority bully the minority.
+  game_callout_title: "The Challenge Ahead"
+  game_note: "Sort all three varieties from seven geometry measurements. Kama, Rosa, and Canadian each matter equally - do not let the majority crowd out the minority."
+  citation: "UCI Seeds Dataset (Charytanowicz et al., 2010)"
+  show_cost: false
+  exclude_models: []
+  cost_labels: {}
+  cost_defaults: {}
+  node_descriptions:
+    baseline_trained: "Baseline logged. Train the simplest real split — a stump that picks one geometry measurement to separate the three varieties."
+    stump_trained: "Stump logged. Train a depth-4 tree for four levels of geometry rules."
+    tree_d4_trained: "One more rung on the ladder — train the Random Forest."
+    branch_advanced_trees: "Train a balanced variant — each is one change off a model already in your log. Balanced weights treat all three varieties equally."
+  quips:
+    baseline_first:
+      - "Called every kernel the majority variety and scored well. Ask the Rosa."
+      - "A mill that sorts nothing has excellent accuracy and empty bins."
+    rose_large:
+      - "The geometry is paying off. More kernels in the right bin."
+      - "A solid gain. The microscope measurements earned their keep at the boundary."
+    rose_small:
+      - "Modest progress at the boundary, where the varieties are polite but stubborn."
+      - "Small gains, honestly won. The last few percent always cost the most."
+    flat:
+      - "More complexity arrived and found the bins exactly where it left them. The boundary has already made up its mind."
+      - "More complexity, same kernels miscounted. Sometimes the data has already said its piece."
+    fell:
+      - "A missed Rosa costs as much as a missed Kama. The drop is real across all three bins."
+      - "The new model confused more varieties than the last. Back to the measurements."
+    trap:
+      - "Get your facts first. Skipping steps means you cannot tell which step did the work."
+      - "Good judgment comes from experience, and experience from poor judgment — but only if you kept track of which step caused which."
+  source:
+    file: Seed_Data.csv
+  preprocessor: seeds
+  # Three-class (Kama / Rosa / Canadian): Rosa is the event class.
+  positive_classes: [Rosa]

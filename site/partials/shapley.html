@@ -1,0 +1,90 @@
+<section id="demo-shapley" class="demo-section">
+  <h2>Shapley Values</h2>
+  <aside class="callout-label">
+    Can we explain exactly which features drove a specific house price prediction?
+    California Housing &nbsp;&middot;&nbsp; 20,640 block groups &nbsp;&middot;&nbsp; 4 features &nbsp;&middot;&nbsp; 1990 US Census
+  </aside>
+
+  <!-- Panel 1: Dataset scatter — always visible -->
+  <div class="panel" id="shap-panel-scatter">
+    <span class="panel-title">1 &middot; The Dataset</span>
+    <div class="shap-scatter-row" id="shap-scatter-row">
+      <div class="shap-scatter-cell"><div id="shap-sc-0"></div></div>
+      <div class="shap-scatter-cell"><div id="shap-sc-1"></div></div>
+      <div class="shap-scatter-cell"><div id="shap-sc-2"></div></div>
+      <div class="shap-scatter-cell"><div id="shap-sc-3"></div></div>
+    </div>
+    <div class="shap-scatter-legend">
+      <span class="shap-legend-label">Legend:</span>
+      <span class="shap-legend-item"><span class="shap-legend-cross"></span>Reference value (mean features)</span>
+      <span class="shap-legend-item hidden" id="shap-legend-selected"><span class="shap-legend-dot"></span>Selected block group</span>
+    </div>
+    <aside class="callout-label">
+      Predictions come from a Gradient Boosting model trained on 80% of the data. The reference value is the model output when every feature is set to its dataset mean.
+    </aside>
+  </div>
+
+  <!-- Reveal 1 -->
+  <div id="shap-reveal-1-wrap" class="reveal-row hidden">
+    <button id="shap-reveal-1" class="btn-reveal">Check the predictions for a few block groups from the trained model &#x25BC;</button>
+  </div>
+
+  <!-- Panels 2+3: house table beside its Shapley breakdown -->
+  <div class="shap-explain-row" id="shap-explain-row">
+    <!-- Panel 2: House table — hidden until reveal-1 -->
+    <div class="panel hidden" id="shap-panel-selector">
+      <span class="panel-title">2 &middot; House Predictions</span>
+      <aside class="callout-label">
+        Click Explain on any block group to see a Shapley value breakdown of what drove that price.
+      </aside>
+      <div id="shap-house-table-wrap" class="shap-house-table-wrap"></div>
+      <p id="shap-desc" class="shap-desc hidden"></p>
+    </div>
+
+    <!-- Panel 3: Waterfall — hidden until reveal-1; pre-populated with the first house so panel 2 doesn't resize on first Explain click -->
+    <div id="shap-panel-waterfall" class="panel hidden">
+      <span class="panel-title">3 &middot; Why This Prediction?</span>
+      <aside class="callout-label">
+        Each bar is a Shapley value: how much this feature shifts the prediction away from the reference value. Click the &Sigma; icon to see the math behind each bar.
+      </aside>
+      <div class="shap-waterfall-wrap">
+        <div id="shap-waterfall"></div>
+        <button id="shap-coalition-reveal" class="shap-coalition-icon-btn" title="Show/hide: where these Shapley values come from">&Sigma;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Coalition table — unnumbered auxiliary panel; completely hidden until revealed from panel 2 -->
+  <div id="shap-panel-coalition" class="panel hidden">
+    <span class="panel-title">Where Shapley Values Come From</span>
+    <div class="shap-coalition-controls">
+      <label for="shap-feature-select">Feature to explain:</label>
+      <select id="shap-feature-select"></select>
+    </div>
+    <aside class="callout-label">
+      Each row asks: if this feature joins a specific subset of others, how much does it change the prediction? The weighted average of all 8 rows equals the bar shown above.
+    </aside>
+    <div id="shap-coalition-table-wrap" class="shap-coalition-table-wrap"></div>
+    <aside class="callout-label" style="margin-top: 1rem;">
+      Why 6 or 2 orderings? With 4 features there are 4! = 24 ways to order them. The count tells how many of those 24 orderings place your selected feature behind exactly the subset of "already known features" in each row. Empty set gets 6 because your feature then arrives first with the other 3 in any order (3! = 6). A single-feature subset gets 2: that one feature arrives first, your selected feature second, the remaining 2 can be in either order (2! = 2). The Shapley value is the average contribution across all 24 orderings.
+    </aside>
+  </div>
+
+  <!-- Reveal: global summary -->
+  <div id="shap-reveal-summary-wrap" class="reveal-row hidden">
+    <button id="shap-reveal-summary" class="btn-reveal">How does this house compare to the whole population? &#x25BC;</button>
+  </div>
+
+  <!-- Panel 4: Global summary — hidden until revealed -->
+  <div id="shap-panel-summary" class="panel hidden">
+    <span class="panel-title">4 &middot; Global Feature Importance &amp; Distribution</span>
+    <aside class="callout-label">
+      Left: averaged across many houses, which features move the price the most? Right: the same Shapley values spread across a sample of houses, colored by that house's own feature value - the diamond marks where the house you're currently explaining lands.
+    </aside>
+    <div class="shap-summary-row">
+      <div class="shap-summary-half"><div id="shap-summary-importance"></div></div>
+      <div class="shap-summary-half"><div id="shap-summary-distribution"></div></div>
+    </div>
+  </div>
+
+</section>

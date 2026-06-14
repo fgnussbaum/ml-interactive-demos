@@ -1,0 +1,717 @@
+/* ── Setup screen ─────────────────────────────────────────────────────────── */
+
+/* Side-by-side: picker (left, wider) + detail (right) */
+.mp-setup-cols {
+  display: flex;
+  gap: 1rem;
+  align-items: start;
+}
+
+.mp-picker-card {
+  flex: 2 1 0;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.mp-setup-card {
+  flex: 3 1 0;
+  min-width: 260px;
+}
+
+/* Dataset picker: single-column rows, each card spans the full picker width. */
+.mp-dataset-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+
+.mp-dataset-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-align: left;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.mp-dataset-card:hover { border-color: #a3cfba; }
+.mp-dataset-card.active { border-color: #00662c; background: #f4faf7; box-shadow: 0 0 0 2px rgba(0,102,44,0.15); }
+.mp-dataset-card.active:hover { background: #edf7f2; border-color: #00662c; }
+
+.mp-card-title { font-weight: 600; color: #333; font-size: 0.92rem; }
+.mp-card-stats { font-size: 0.76rem; color: #888; }
+.mp-card-blurb { font-size: 0.8rem; color: #555; line-height: 1.35; }
+
+/* Mini class-distribution sparkbar inside a card: proportional segments,
+   colored by cost role (safe = blue, event = red). */
+.mp-spark {
+  display: flex;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #f0f0f0;
+  margin-top: 0.1rem;
+}
+.mp-spark-seg { height: 100%; }
+.mp-spark-seg.role-safe  { background: #4a9eff; }
+.mp-spark-seg.role-event { background: #e45756; }
+
+/* Preview row in the setup detail: stats text beside the distribution plot. */
+.mp-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin: 0.6rem 0 0.9rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid #eee;
+}
+
+.mp-preview-stats { font-size: 0.82rem; color: #555; line-height: 1.6; min-width: 160px; }
+.mp-preview-stats strong { color: #333; }
+.mp-preview-cite { font-size: 0.72rem; color: #aaa; margin-top: 0.2rem; }
+
+
+.mp-setup-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.mp-label {
+  font-size: 0.9rem;
+  color: #444;
+  min-width: 220px;
+}
+
+.mp-btn-group { display: flex; gap: 0.5rem; }
+
+.mp-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+}
+
+.mp-slider-row input[type="range"] {
+  flex: 1;
+  max-width: 280px;
+}
+
+.mp-cost-display {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #333;
+  min-width: 4rem;
+  white-space: nowrap;
+}
+
+/* "Let's go" — matches the stage overlay letsgo button */
+.mp-start-btn {
+  margin-top: 0.75rem;
+  align-self: flex-end;
+  padding: 0.4rem 1.1rem;
+  border: 1.5px solid #00662c;
+  color: #00662c;
+  background: #fff;
+  font-size: 0.88rem;
+  font-weight: 500;
+  border-radius: 4px;
+  cursor: pointer;
+  display: block;
+  margin-left: auto;
+}
+
+.mp-start-btn:hover { background: #f4faf7; }
+.mp-start-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Intro quote callout: use <em> in datasets.yaml for selective emphasis */
+.mp-intro-quote em { font-style: italic; }
+
+/* ── EDA panel ───────────────────────────────────────────────────────────── */
+
+.mp-eda-card {
+  margin-bottom: 1rem;
+}
+
+
+.mp-eda-charts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  margin: 0.75rem 0 1.25rem;
+}
+
+.mp-eda-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.mp-eda-chart-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #444;
+  line-height: 1.3;
+  min-height: 2.2em;
+}
+
+/* Abbreviation legend shown below the EDA chart row for datasets with short feature names. */
+.mp-eda-legend {
+  font-size: 0.77rem;
+  color: #888;
+  margin-top: 0.4rem;
+  line-height: 1.6;
+}
+
+.mp-eda-hint {
+  font-size: 0.72rem;
+  color: #aaa;
+  text-align: center;
+  margin: 0.15rem 0 0;
+  font-style: italic;
+  min-height: 1em;
+}
+
+/* Overflow hidden on the wrapper — Plotly sizes to its own injected child. */
+.mp-eda-chart-wrap {
+  overflow: hidden;
+}
+.mp-eda-chart-wrap > div { width: 100%; }
+
+.mp-reveal-row {
+  display: flex;
+  justify-content: center;
+  margin: 0.5rem 0 1.5rem;
+}
+
+/* ── Info bar ─────────────────────────────────────────────────────────────── */
+
+.mp-info-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.88rem;
+  color: #444;
+  padding: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.mp-info-chip {
+  font-weight: 600;
+  color: #333;
+}
+
+.mp-info-sep { color: #ccc; }
+
+.mp-restart-btn {
+  padding: 0.25rem 0.7rem;
+  font-size: 0.8rem;
+}
+
+/* ── Main row: actions (left) + results (right) ──────────────────────────── */
+
+.mp-main-row {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  align-items: start;
+}
+
+/* min-width: 0 lets grid children shrink below their content's min-content size,
+   so responsive Plotly charts inside the spotlight column re-measure to the
+   column width instead of forcing the 2fr track to overshoot. */
+.mp-main-row > * { min-width: 0; }
+
+.mp-spotlight-panel { min-height: 200px; }
+
+.mp-spotlight-empty {
+  color: #aaa;
+  font-size: 0.9rem;
+  padding: 3rem 0;
+  text-align: center;
+}
+
+.mp-model-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 0.35rem;
+}
+
+/* Muted caption clarifying which data a panel's scores come from. */
+.mp-data-note {
+  font-size: 0.75rem;
+  color: #999;
+  margin: 0 0 0.6rem;
+}
+
+.mp-section-title { margin-top: 0.75rem; }
+
+/* ── Metric bars ─────────────────────────────────────────────────────────── */
+
+.mp-metric-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-bottom: 0.5rem;
+}
+
+.mp-metric-row {
+  display: grid;
+  grid-template-columns: 72px 1fr 68px;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mp-metric-label {
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.mp-bar-track {
+  background: #f0f0f0;
+  border-radius: 3px;
+  height: 9px;
+  overflow: hidden;
+}
+
+.mp-bar {
+  height: 100%;
+  border-radius: 3px;
+  width: 0%;
+  transition: width 0.45s ease;
+}
+
+.mp-bar-acc  { background: #4a9eff; }
+.mp-bar-f1   { background: #54a24b; }
+.mp-bar-cost { background: #e45756; }
+
+.mp-metric-val {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #333;
+  text-align: right;
+}
+
+/* ── Sweep + confusion matrix row ─────────────────────────────────────────── */
+
+/* When the threshold sweep is shown (tunable models) it sits left of the
+   confusion matrix; the sweep column grows to fill, the CM column keeps a
+   fixed basis so Plotly has a defined width to measure. Wraps on narrow panels. */
+.mp-charts-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: start;
+}
+
+.mp-sweep-col { flex: 1 1 320px; min-width: 0; }
+.mp-cm-col    { flex: 0 1 340px; min-width: 0; }
+
+/* ── Confusion matrix chart ───────────────────────────────────────────────── */
+
+/* Cap lives on the wrapper, not the Plotly target div — Plotly's ResizeObserver
+   measures its own injected div, so a cap placed directly on it can be escaped. */
+.mp-cm-wrap { max-width: 340px; }
+.mp-cm-wrap > div { width: 100%; }
+
+/* Same Plotly ResizeObserver caveat as the confusion matrix: the width cap must
+   live on the wrapper, not the Plotly target div, or the sweep chart overshoots
+   the spotlight panel on (re)render. */
+.mp-sweep-wrap { width: 100%; overflow: hidden; }
+.mp-sweep-wrap > div { width: 100%; }
+
+/* ── Action panel ────────────────────────────────────────────────────────── */
+
+.mp-action-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-height: 220px;
+}
+
+/* Tune-threshold sub-panel: groups the slider + commit as one action unit,
+   set off from the train buttons by a divider. */
+.mp-tune-subpanel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #eee;
+}
+
+.mp-tune-subpanel .mp-slider-row { flex-wrap: wrap; }
+.mp-tune-subpanel input[type="range"] { max-width: none; }
+.mp-tune-subpanel .mp-thr-metrics { margin-left: 0; flex-wrap: wrap; }
+.mp-tune-subpanel #mp-commit-btn { align-self: flex-start; }
+
+#mp-commit-btn,
+#mp-k-commit-btn {
+  border-color: #00662c;
+  color: #00662c;
+}
+
+#mp-commit-btn:hover,
+#mp-k-commit-btn:hover { background: #f4faf7; }
+
+.mp-node-desc {
+  font-size: 0.85rem;
+  color: #555;
+  line-height: 1.5;
+  margin: 0 0 0.4rem;
+}
+
+.mp-quip {
+  font-size: 0.85rem;
+  color: #333;
+  line-height: 1.5;
+  margin: 0 0 0.5rem;
+}
+
+#mp-train-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.mp-train-btn {
+  text-align: left;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.85rem;
+  width: 100%;
+  border-color: #00662c;
+  color: #00662c;
+}
+
+.mp-train-btn:hover { background: #f4faf7; }
+
+/* Entry (explore) actions: navigate into a branch rather than train a model, so
+   they read as a change of direction — outlined and dashed, not solid buttons. */
+#mp-explore-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.mp-explore-btn {
+  text-align: left;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.85rem;
+  width: 100%;
+  background: transparent;
+  color: #2166ac;
+  border: 1px dashed #2166ac;
+}
+
+.mp-explore-btn:hover {
+  background: #e8f0fb;
+}
+
+.mp-train-btn.loading {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.mp-train-btn.loading::after {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-left: 7px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: mp-spin 0.7s linear infinite;
+  vertical-align: middle;
+}
+
+@keyframes mp-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Experiment log ───────────────────────────────────────────────────────── */
+
+.mp-log-empty {
+  font-size: 0.85rem;
+  color: #aaa;
+  margin: 0.2rem 0 0;
+}
+
+.mp-log-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.mp-log-table th {
+  text-align: left;
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: #666;
+  border-bottom: 1px solid #e0e0e0;
+  padding: 0.3rem 0.5rem;
+  white-space: nowrap;
+}
+
+.mp-log-table td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid #f0f0f0;
+  white-space: nowrap;
+}
+
+.mp-log-table tr:last-child td { border-bottom: none; }
+
+.mp-log-table tr.mp-log-focused td { background: #f5f8ff; }
+
+/* Brief highlight on a just-committed row, so the result is noticed even though
+   the Commit button sits in the distant action pane. */
+@keyframes mp-log-flash {
+  from { background: #fff3bf; }
+  to   { background: transparent; }
+}
+
+.mp-log-table tr.mp-log-flash td { animation: mp-log-flash 1.2s ease-out; }
+
+/* Metric cell colors mirror the spotlight model-card bars; the best value in
+   each metric column is bolded. Reused for the live labels beside the slider. */
+.mp-cell-acc  { color: #4a9eff; }
+.mp-cell-f1   { color: #54a24b; }
+.mp-cell-cost { color: #e45756; }
+.mp-cell-best { font-weight: 700; }
+
+/* Live metric readout beside the threshold slider, colored per metric. */
+.mp-thr-metrics {
+  display: flex;
+  gap: 0.7rem;
+  margin-left: auto;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ── Ship ─────────────────────────────────────────────────────────────────── */
+
+/* Per-row actions: a model is shipped by picking its log row, so the student
+   chooses explicitly which committed candidate goes to the test set. */
+.mp-log-actions {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.mp-log-actions button {
+  padding: 0.2rem 0.55rem;
+  font-size: 0.78rem;
+}
+
+.mp-rowship-btn {
+  background: #54a24b;
+  color: #fff;
+  border-color: #44923b;
+}
+
+.mp-rowship-btn:hover:not(:disabled) { background: #44923b; }
+.mp-rowship-btn:disabled { opacity: 0.55; cursor: wait; }
+
+/* Game-over: mute all panels except ship result and restart */
+
+.mp-game-over .mp-info-bar,
+.mp-game-over #mp-game-callout,
+.mp-game-over .mp-main-row,
+.mp-game-over #mp-log-panel {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* Ship result — two-column layout */
+
+.mp-ship-cols {
+  display: flex;
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.mp-ship-left {
+  flex: 0 0 auto;
+}
+
+.mp-ship-right {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.mp-ship-right-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #666;
+  margin-bottom: 0.5rem;
+}
+
+/* Final score + milestone report card */
+
+.mp-score-big {
+  font-size: 2.4rem;
+  font-weight: 700;
+  color: #333;
+  line-height: 1;
+}
+
+.mp-score-max {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #aaa;
+  margin-left: 0.15rem;
+}
+
+.mp-score-verdict {
+  font-size: 0.9rem;
+  color: #555;
+  margin: 0.25rem 0 0.7rem;
+}
+
+.mp-milestones {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  max-width: 420px;
+}
+
+.mp-milestones li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+}
+
+.mp-ms-icon { width: 1.1rem; text-align: center; font-weight: 700; }
+.mp-ms-pts  { margin-left: auto; font-weight: 600; font-size: 0.82rem; }
+
+.mp-ms-done    { color: #2f7d32; }
+.mp-ms-miss    { color: #9aa0a6; }
+.mp-ms-penalty { color: #e45756; }
+
+/* ── Stage instruction overlay ────────────────────────────────────────────── */
+
+/* Fixed overlay covers the viewport while stage instructions are shown.
+   The backdrop dims all content behind it. */
+.mp-stage-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mp-stage-box {
+  background: #fff;
+  border-radius: 10px;
+  max-width: 560px;
+  width: 90%;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.22);
+  border: 2px solid #00662c;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Title strip: green-tinted header inside the card */
+.mp-stage-title {
+  background: #f4faf7;
+  border-bottom: 1px solid rgba(0, 102, 44, 0.25);
+  padding: 0.65rem 1.75rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #00662c;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Mr. Twain character identity — avatar + name tag used in the title strip
+   and the intro callout nameplate */
+.mp-twain-tag {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.mp-twain-avatar {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.mp-twain-avatar--lg {
+  width: 36px;
+  height: 36px;
+}
+
+.mp-twain-name {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #00662c;
+  text-transform: uppercase;
+}
+
+.mp-stage-title-sep {
+  color: rgba(0, 102, 44, 0.35);
+  flex-shrink: 0;
+}
+
+/* Nameplate header inside the intro callout-label: avatar + name above the quote text */
+.mp-twain-nameplate {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.4rem;
+}
+
+.mp-stage-body {
+  padding: 1.5rem 1.75rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Body text: use <em> in datasets.yaml for selective emphasis */
+.mp-stage-text {
+  font-size: clamp(0.9rem, 1vw, 1.02rem);
+  line-height: 1.85;
+  color: #333;
+  margin: 0;
+}
+.mp-stage-text em { font-style: italic; }
+
+.mp-stage-letsgo {
+  align-self: flex-end;
+  margin-top: 1.4rem;
+  padding: 0.4rem 1.1rem;
+  border: 1.5px solid #00662c;
+  color: #00662c;
+  background: #fff;
+  font-size: 0.88rem;
+  font-weight: 500;
+  border-radius: 4px;
+  cursor: pointer;
+  font-style: normal;
+}
+
+.mp-stage-letsgo:hover { background: #f4faf7; }

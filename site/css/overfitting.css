@@ -1,0 +1,68 @@
+.of-controls {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.of-controls label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  user-select: none;
+}
+
+.of-controls select {
+  padding: 0.2rem 0.4rem;
+  font-size: 0.9rem;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+}
+
+.of-main-rmse {
+  font-size: 0.85rem;
+  color: #555;
+  min-height: 1.2em;
+  white-space: nowrap;
+}
+
+/* Overrides for compact mini-panels in the comparison row (base: .panel) */
+.of-panel {
+  padding: 0.5rem 0.5rem 0.25rem;
+  margin-bottom: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Overrides for titles inside compact mini-panels (base: .panel-title) */
+.of-panel-title {
+  font-size: 0.8rem;
+  text-align: center;
+  margin-bottom: 0.2rem;
+}
+
+.of-panel-rmse {
+  font-size: 0.78rem;
+  color: #555;
+  text-align: center;
+  padding: 0.2rem 0 0.1rem;
+  min-height: 1.3em;
+}
+
+.of-placeholder {
+  position: absolute;
+  inset: 0;
+  background: rgba(248, 248, 248, 0.93);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #666;
+  line-height: 1.6;
+  padding: 1rem;
+  border-radius: 6px;
+}
+

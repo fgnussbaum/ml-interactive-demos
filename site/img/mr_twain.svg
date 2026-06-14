@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Face circle outline -->
+  <circle cx="50" cy="50" r="47" fill="none" stroke="#00662c" stroke-width="2.5"/>
+
+  <!-- Eyes: filled, near vertical center -->
+  <circle cx="34" cy="44" r="4.5" fill="#00662c"/>
+  <circle cx="66" cy="44" r="4.5" fill="#00662c"/>
+
+  <!-- Nose: small filled dot -->
+  <circle cx="50" cy="58" r="2" fill="#00662c"/>
+
+  <!-- Left mustache wing: droops then curls up at tip -->
+  <path fill="none" stroke="#00662c" stroke-width="8" stroke-linecap="round"
+        d="M 47,65 C 37,71 26,70 18,57"/>
+
+  <!-- Right mustache wing: mirror -->
+  <path fill="none" stroke="#00662c" stroke-width="8" stroke-linecap="round"
+        d="M 53,65 C 63,71 74,70 82,57"/>
+</svg>

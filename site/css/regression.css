@@ -1,0 +1,93 @@
+.rg-controls {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin: 0.5rem 0 0.6rem;
+  flex-wrap: wrap;
+}
+
+.rg-controls label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ls-label { color: #1f77b4; font-weight: 500; }  /* matplotlib C0 */
+.rr-label { color: #ff7f0e; font-weight: 500; }  /* matplotlib C1 */
+
+/* Canvas panel: flush canvas row at the bottom, no inner border */
+.rg-canvas-panel {
+  padding-bottom: 0;
+  overflow: hidden;
+  max-width: calc(800px + 2rem);
+}
+
+.rg-canvas-panel canvas {
+  border: none;
+  border-radius: 0;
+  border-top: 1px solid #eee;
+  margin-top: 0.2rem;
+}
+
+/* ── Loss function cards ─────────────────────────────────────────────────── */
+
+.rg-loss-card {
+  background: #fafafa;
+  border: 1px solid #e8e8e8;
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  cursor: default;
+  display: flex;
+  flex-direction: column;
+}
+
+.rg-loss-card:hover {
+  border-color: #00662c;
+  box-shadow: 0 0 0 1px rgba(0, 102, 44, 0.18);
+}
+
+.rg-loss-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+
+.rg-loss-subtitle {
+  font-size: 0.76rem;
+  color: #777;
+  margin-bottom: 0.5rem;
+}
+
+.rg-loss-formula {
+  flex: 1;
+}
+
+.rg-formula-display {
+  text-align: center;
+  font-size: 1.45rem;
+  font-family: Georgia, 'Times New Roman', serif;
+  padding: 0.6rem 0.25rem 0.3rem;
+  letter-spacing: 0.01em;
+  line-height: 2;
+}
+
+.rg-formula-residual {
+  text-align: center;
+  font-size: 0.79rem;
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #888;
+  border-top: 1px solid #efefef;
+  padding-top: 0.35rem;
+  margin-top: 0.15rem;
+}
+
+.rg-loss-hint {
+  font-size: 0.72rem;
+  color: #aaa;
+  margin-top: 0.6rem;
+  font-style: italic;
+}

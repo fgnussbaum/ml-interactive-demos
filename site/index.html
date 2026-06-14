@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ML Interactive Demos</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style_shared.css">
+  <!-- Per-demo CSS is lazy-loaded by main.js from the manifest. -->
+</head>
+<body>
+  <button id="sidebar-toggle" aria-label="Toggle sidebar">‹</button>
+  <!-- Sidebar nav is rendered from the manifest in main.js. -->
+  <nav id="sidebar"></nav>
+
+  <main id="content">
+  </main>
+
+  <!-- Plotly (4.5 MB) is lazy-loaded by main.js on first demo activation, so the
+       nav and start page paint without waiting for it. -->
+  <script src="js/lib/demo-utils.js"></script>
+  <script src="js/core/fit.js"></script>
+  <script src="js/core/polyfit.js"></script>
+  <script src="js/core/rng.js"></script>
+  <script src="js/core/metrics.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

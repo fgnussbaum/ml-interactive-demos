@@ -1,14 +1,12 @@
-fastapi==0.136.3
-uvicorn[standard]==0.47.0
+# The deployed app is fully static (site/ served as static files) and needs NO Python.
+#
+# These dependencies are only for the offline data generators in offline/ (run by
+# hand when a data recipe changes; their output is committed to site/data/).
+# The compute modules in offline/compute/ and offline/game/ are plain libraries
+# (pydantic data models only - no web framework).
 
 numpy==2.4.4
 scikit-learn==1.8.0
-matplotlib==3.10.8
 seaborn==0.13.2
-
-dtreeviz==2.3.2
-
-python-dotenv==1.2.2
-
-## later
-python-multipart==0.0.29  # needed by FastAPI for form data
+pyyaml>=6.0
+pydantic>=2.0

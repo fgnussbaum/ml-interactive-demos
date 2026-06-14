@@ -1,0 +1,48 @@
+<section id="demo-regression" class="demo-section">
+  <h2>Linear Regression - Loss Functions</h2>
+  <aside class="callout-label">
+    Does a single bad data point deserve to reshape the entire model?
+    &nbsp;·&nbsp; Draw your own points or use <em>Seed Data</em>.
+    <br>
+    <b>Left-click</b> to add points &nbsp;·&nbsp; <b>Right-click</b> and drag to move points.
+  </aside>
+
+  <!-- Panel 1: Controls + canvas + inline hint -->
+  <div class="panel rg-canvas-panel">
+    <div class="panel-title">1 &middot; Scatter Plot</div>
+    <div class="rg-controls">
+      <label><input type="checkbox" id="show-ls" checked> <span class="ls-label">Least Squares (OLS)</span></label>
+      <label><input type="checkbox" id="show-rr"> <span class="rr-label">Robust / LAD</span></label>
+      <label><input type="checkbox" id="show-devs"> Show residuals</label>
+      <button id="seed-btn">Seed Data</button>
+      <button id="clear-btn">Clear</button>
+    </div>
+    <canvas id="regression-canvas" width="800" height="480"></canvas>
+  </div>
+
+  <!-- Panel 2: Loss functions -->
+  <div class="panel">
+    <div class="panel-title">2 &middot; Loss Functions</div>
+    <div class="panel-row-3" style="margin-top: 0.4rem;">
+
+      <div class="rg-loss-card" id="rg-card-mse">
+        <div class="rg-loss-title ls-label">Mean Squared Error</div>
+        <div class="rg-loss-subtitle">OLS - squares each residual</div>
+        <div id="formula-ols" class="rg-loss-formula"></div>
+        <div class="rg-loss-hint">Hover to visualise squared residuals on plot</div>
+      </div>
+
+      <div class="rg-loss-card" id="rg-card-lad">
+        <div class="rg-loss-title rr-label">Least Absolute Deviations</div>
+        <div class="rg-loss-subtitle">Robust / LAD - sums absolute residuals</div>
+        <div id="formula-lad" class="rg-loss-formula"></div>
+        <div class="rg-loss-hint">Hover to highlight residuals on plot</div>
+      </div>
+
+      <div style="overflow: hidden;">
+        <div id="regression-loss-plot"></div>
+      </div>
+
+    </div>
+  </div>
+</section>

@@ -1,0 +1,244 @@
+# Model progression game graph.
+# Single source of truth for models, nodes, transitions, and traps.
+# Guard callables are in guards.py (not serialisable to YAML); node
+# transitions reference them by name string.
+
+# quip_config: magnitude thresholds for routing post-train callout quips.
+#   Quip buckets (priority order): trap > threshold_lever > cost_lever >
+#   baseline_first > rose_large | rose_small | flat | fell.
+#   Routing is by macro-F1 delta; cost delta is shown in the observation line
+#   but does not affect bucket routing.
+quip_config:
+  f1_large_threshold: 0.10   # |delta_f1| >= this → large bucket
+  f1_small_threshold: 0.01   # |delta_f1| >= this → small bucket (else flat)
+
+# tunable_threshold: whether the threshold-sweep / slider UI is offered. Single
+# decision trees output coarse, near-degenerate probabilities, so threshold
+# tuning is not a meaningful lever for them — only forests expose it.
+models:
+  baseline:
+    label: "Majority-class baseline"
+    phase: 1
+    has_proba: false
+    tunable_threshold: false
+    tooltip: "Always predicts the majority class. Sets the reference floor. Every other model must beat this."
+  stump:
+    label: "Decision stump (depth 1)"
+    phase: 1
+    has_proba: true
+    tunable_threshold: false
+    tooltip: "Splits on a single feature threshold. One rung above baseline. Shows how well any one feature separates classes."
+  tree_d4:
+    label: "Decision tree (depth 4)"
+    phase: 1
+    has_proba: true
+    tunable_threshold: false
+    tooltip: "Maximum tree depth of four = maximum four levels of splits. Substantially more expressive than a stump."
+  random_forest:
+    label: "Random forest"
+    phase: 1
+    has_proba: true
+    tunable_threshold: true
+    tooltip: "Ensemble of 100 trees trained on random feature subsets. Reduces variance; exposes a threshold lever because it outputs model scores ('class probabilities')."
+  tree_balanced:
+    label: "Decision tree: balanced"
+    phase: 2
+    has_proba: true
+    tunable_threshold: false
+    tooltip: "Decision tree with class_weight='balanced'. One change off tree_d4: up-weights the rare class by inverse frequency."
+  rf_balanced:
+    label: "Random forest: balanced"
+    phase: 2
+    has_proba: true
+    tunable_threshold: true
+    tooltip: "Random forest with class_weight='balanced'. Up-weights the rare class by inverse frequency."
+  # Phase 3 — other model families, reached via the "Explore other model types" entry action. KNN is the first distance-based model (always scaled); its lever is k, not the threshold. Logistic regression is linear with calibrated probabilities, so threshold tuning is meaningful, and class_weight gives a cost-aware variant.
+  knn:
+    label: "k-Nearest Neighbours" # scaled
+    phase: 3
+    has_proba: true
+    tunable_threshold: false
+    tooltip: "Classifies by majority vote among the k nearest neighbours (features are scaled). Tune k to trade variance (small k) against bias (large k)."
+  logreg:
+    label: "Logistic regression" # scaled
+    phase: 3
+    has_proba: true
+    tunable_threshold: true
+    tooltip: "Linear model with standardized features. Note: Logistic regression produces 'calibrated' scores due to log-loss optimization: Among all predictions where the model scores 0.7, roughly 70% are actually positive." # This is not the case for tree models.
+  logreg_balanced:
+    label: "Logistic regression: balanced"
+    phase: 3
+    has_proba: true
+    tunable_threshold: true
+    tooltip: "Logistic regression with class_weight='balanced'. One change off plain logistic regression: up-weights the rare class by inverse frequency."
+  mlp:
+    label: "Neural network (2 hidden layers)"
+    phase: 3
+    has_proba: true
+    tunable_threshold: true
+    tooltip: "Two-layer MLP (64→32 neurons, ReLU). Generalises logistic regression by composing nonlinear transformations. Gated by all other model families — explore KNN, logistic regression, and the balanced variant first."
+
+traps:
+  no_baseline:
+    message: >-
+      Train the majority-class baseline first — you need a reference to know
+      whether any model is actually improving.
+  start_simple:
+    message: >-
+      Start simple. A random forest is the most complex tool on the shelf -
+      reach for it first and you will never learn whether a one-line baseline
+      or a single stump already did the job.
+  skip_complexity:
+    message: >-
+      One change at a time. Skipping steps makes it impossible to attribute
+      what drove the improvement.
+  phase2_no_rf:
+    message: >-
+      Complete the complexity ladder through Random Forest first — cost-aware
+      training is only meaningful once you have a strong baseline to beat.
+  phase2_no_cost_metric:
+    message: >-
+      Add the business cost metric before training cost-aware variants —
+      otherwise you have no way to see whether they actually help.
+  no_proba_for_sweep:
+    message: >-
+      Threshold sweep requires probability estimates. The current model does
+      not output probabilities.
+  no_sweep:
+    message: >-
+      Enable the business cost metric first — threshold is optimised against
+      cost, so cost must be visible.
+  need_logreg_first:
+    message: >-
+      Train plain logistic regression first — the balanced variant is one change
+      off it, so you need that baseline to attribute the improvement.
+  need_all_other_models_first:
+    message: >-
+      Train KNN, logistic regression, and the balanced variant first — explore
+      the full breadth of model families before reaching for the neural network.
+  ship_without_model:
+    message: "Train at least one model before shipping."
+
+# Final ship score, computed server-side at ship time:
+#   score = sum(points of achieved milestones) - trap_penalty * traps_hit
+#   clamped to [clamp_min, clamp_max].
+# Three universal process milestones (34+33+33 = 100) apply to every dataset
+# and scenario without exclusions. Edit points / trap_penalty here to retune.
+scoring:
+  trap_penalty: 10
+  clamp_min: 0
+  clamp_max: 100
+  milestones:
+    - id: eda_feature
+      label: "Explored feature distributions before modelling"
+      guard: has_eda_feature
+      points: 25
+    - id: baseline
+      label: "Established a baseline reference"
+      guard: has_baseline
+      points: 25
+    - id: reached_rf
+      label: "Climbed the full complexity ladder"
+      guard: has_rf
+      points: 25
+    - id: any_remedy
+      label: "Tried at least one improvement lever"
+      guard: has_any_remedy
+      points: 25
+
+nodes:
+  start:
+    description: "You have a labelled dataset. Choose your first model."
+    train_transitions:
+      - target: baseline
+        guard: always
+        to: baseline_trained
+      - target: stump
+        to: TRAP
+        trap: no_baseline
+      - target: tree_d4
+        to: TRAP
+        trap: no_baseline
+        offer: true
+      - target: random_forest
+        to: TRAP
+        trap: start_simple
+        offer: true
+
+  baseline_trained:
+    model: baseline
+    description: "Baseline logged. Train the simplest real split — a decision stump."
+    train_transitions:
+      - target: stump
+        guard: always
+        to: stump_trained
+      - target: tree_d4
+        to: TRAP
+        trap: skip_complexity
+        offer: true
+      - target: random_forest
+        to: TRAP
+        trap: skip_complexity
+        offer: true
+
+  stump_trained:
+    model: stump
+    description: "Stump logged. Train a depth-4 tree for four levels of decision rules."
+    train_transitions:
+      - target: tree_d4
+        guard: always
+        to: tree_d4_trained
+      - target: random_forest
+        to: TRAP
+        trap: skip_complexity
+        offer: true
+
+  tree_d4_trained:
+    model: tree_d4
+    description: "One more rung on the complexity ladder — train the Random Forest."
+    train_transitions:
+      - target: random_forest
+        guard: always
+        to: rf_trained
+
+  # After Random Forest the linear ladder is done. The player now picks a direction to explore via an entry (explore) action — cost remedies on the tree/forest family, or entirely different model families.
+  rf_trained:
+    model: random_forest
+    description: "Pick a direction: explore cost-aware tree models, other model families, or ship it."
+    train_transitions: []
+    explore_transitions:
+      - target: branch_advanced_trees
+        label: "Explore advanced tree models"
+      - target: branch_other_models
+        label: "Explore other model types"
+
+  branch_advanced_trees:
+    description: "Train a cost-aware variant — each is one change off a model already in your log."
+    train_transitions:
+      - target: tree_balanced
+        to: branch_advanced_trees
+      - target: rf_balanced
+        to: branch_advanced_trees
+    explore_transitions:
+      - target: branch_other_models
+        label: "Explore other model types"
+
+  branch_other_models:
+    description: "Other model families. KNN is distance-based (always scaled): tune k to trade bias against variance. Logistic regression is linear and has calibrated probabilities that make threshold tuning most meaningful, and a balanced variant adds cost-aware training."
+    train_transitions:
+      - target: knn
+        to: branch_other_models
+      - target: logreg
+        to: branch_other_models
+      - target: logreg_balanced
+        guard: has_logreg
+        to: branch_other_models
+        trap: need_logreg_first
+      - target: mlp
+        guard: has_all_other_models
+        to: branch_other_models
+        trap: need_all_other_models_first
+        offer: true
+    explore_transitions:
+      - target: branch_advanced_trees
+        label: "Explore advanced tree models"

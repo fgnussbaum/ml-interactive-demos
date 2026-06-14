@@ -1,0 +1,130 @@
+<section id="demo-regularized_regression" class="demo-section">
+  <h2>Regularization: Ridge &amp; Lasso</h2>
+  <aside class="callout-label">
+    Regularization penalizes large coefficients to prevent overfitting. However, too much shrinks the model into uselessness.<br>
+    Ridge (L2) and Lasso (L1) shrink differently: Ridge nudges all coefficients toward zero; Lasso drives some to exactly zero, selecting features.<br>
+    Data used: Diabetes dataset &nbsp;·&nbsp; 442 patients, 10 physiological features, target = disease progression score &nbsp;·&nbsp;
+    Split: 20% train · 40% val · 40% test (reduced training data to trigger overfitting for this demo)
+  </aside>
+
+  <!-- Panel 1 · The Data ───────────────────────────────────────────────── -->
+  <div class="panel">
+    <span class="panel-title">1 · The Data</span>
+    <div id="rr-pearson-chart"></div>
+    <aside class="callout-label">
+      These correlations measure each feature's relationship with the target
+      in isolation. The model will learn to combine them, controlling for all
+      other features.
+    </aside>
+  </div>
+
+  <!-- Panel 2 · Add Regularization ────────────────────────────────────── -->
+  <div class="panel">
+    <span class="panel-title">2 · Add Regularization</span>
+
+    <div class="rr-slider-row">
+      <label class="rr-slider-label">
+        <span>α = <strong id="rr-alpha-val">0.00</strong></span>
+        <input type="range" id="rr-alpha" min="0" max="10" step="1" value="0">
+        <span class="rr-slider-hint">0 → no regularization &nbsp;·&nbsp; 0.10 → heavy shrinkage</span>
+      </label>
+    </div>
+
+    <div class="two-col">
+      <!-- Ridge column -->
+      <div>
+        <h4 class="rr-model-title">Ridge (L2)</h4>
+        <div id="rr-ridge-error"></div>
+        <div class="rr-rmse" id="rr-ridge-rmse"></div>
+      </div>
+      <!-- Lasso column -->
+      <div>
+        <h4 class="rr-model-title">Lasso (L1)</h4>
+        <div id="rr-lasso-error"></div>
+        <div class="rr-rmse" id="rr-lasso-rmse"></div>
+      </div>
+    </div>
+
+    <aside class="callout-label hidden" id="rr-grid-hint">
+      Finding sweet spots manually is hard. Do a grid search to 
+      reveal them!
+    </aside>
+    <button id="rr-systematic-btn" class="btn-reveal">Do it systematically with Grid Search ▼</button>
+  </div>
+
+  <!-- Panel 3 · Grid Search (hidden until "Do it systematically") ──────── -->
+  <div class="panel hidden" id="rr-panel-grid">
+    <div class="panel-head">
+      <span class="panel-title">3 · Grid Search</span>
+    <aside class="callout-label">
+      Check out the results from fine grid search first. Then try switching to fine to zoom in on the optimal alpha before you lock in your choice. Was the fine search worth it in this example?<br>
+      After you're done exploring, proceed to the final evaluation on test data (see below).
+    </aside>
+      <div class="rr-toggle-group">
+        <button id="rr-coarse-btn" class="active">Coarse (11 steps)</button>
+        <button id="rr-fine-btn">Fine (101 steps)</button>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="rr-model-title">Ridge coefficient paths</div>
+        <div id="rr-ridge-coef-path"></div>
+      </div>
+      <div>
+        <div class="rr-model-title">Lasso coefficient paths</div>
+        <div id="rr-lasso-coef-path"></div>
+      </div>
+    </div>
+
+    <div id="rr-best-alpha-row" class="two-col hidden">
+      <div>
+        <div class="rr-model-title">Ridge (L2) - best α (validation)</div>
+        <div id="rr-ridge-best-summary" class="rr-rmse"></div>
+      </div>
+      <div>
+        <div class="rr-model-title">Lasso (L1) - best α (validation)</div>
+        <div id="rr-lasso-best-summary" class="rr-rmse"></div>
+      </div>
+    </div>
+
+    <button id="rr-test-btn" class="btn-reveal">Evaluate on test set ▼</button>
+  </div>
+
+  <!-- Panel 4 · Test Evaluation (hidden until "Evaluate on test set") ──── -->
+  <div class="panel hidden" id="rr-panel-test">
+    <span class="panel-title">4 · Test Evaluation</span>
+    <div class="rr-test-block">
+      <div id="rr-winner-title" class="rr-model-title"></div>
+      <div id="rr-winner-stat"></div>
+    </div>
+    <aside class="callout-label">
+      We never used these points to choose α - that's what makes this estimate trustworthy. The winner was picked on validation data only; the test score is seen for the first time here.
+    </aside>
+    <button class="hidden btn-reveal" id="rr-bonus-btn">Bonus: compare correlation and regression coefficients ▼</button>
+  </div>
+
+  <!-- Panel 5 · Bonus comparison (hidden until bonus button clicked) ────── -->
+  <div class="panel hidden" id="rr-panel-bonus">
+    <span class="panel-title">Bonus · Correlation vs. Regression Coefficients</span>
+    <aside class="callout-label">
+      Pearson r measures each feature's raw correlation with the target.
+      Regression coefficients control for all other features simultaneously. <br>
+      Both can disagree, especially when features are correlated with each other.
+    </aside>
+    <div class="panel-row-3">
+      <div>
+        <div class="rr-model-title">Ridge (L2) — best α</div>
+        <div id="rr-bonus-ridge"></div>
+      </div>
+      <div>
+        <div class="rr-model-title">Pearson r</div>
+        <div id="rr-bonus-pearson"></div>
+      </div>
+      <div>
+        <div class="rr-model-title">Lasso (L1) — best α</div>
+        <div id="rr-bonus-lasso"></div>
+      </div>
+    </div>
+  </div>
+</section>

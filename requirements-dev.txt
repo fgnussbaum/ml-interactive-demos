@@ -1,0 +1,4 @@
+# Dev-only dependencies: used for training scripts, NOT required by the demo backend.
+# Install with:  pip install -r requirements-dev.txt
+
+torch>=2.0.0

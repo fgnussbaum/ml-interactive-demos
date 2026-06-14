@@ -1,0 +1,245 @@
+<section id="demo-classification_game" class="demo-section">
+  <h2>Classification Game</h2>
+
+  <!-- ── Setup screen ──────────────────────────────────────────────────────── -->
+  <div id="mp-setup">
+
+    <!-- Mr. Twain intro: game overview + narrator introduction -->
+    <aside class="callout-label mp-game-intro">
+      This is a methodology game: pick a dataset, climb a model complexity ladder one rung at a time, and ship the best classifier you can justify. Mr. Twain will narrate. He has three pronounced habits: He never trusts an accuracy score on imbalanced data, he insists you earn each rung of complexity, and he tends to disguise a lesson inside a remark that sounds like something else entirely.
+    </aside>
+
+    <!-- Side-by-side: dataset picker (left) + detail (right) -->
+    <div class="mp-setup-cols">
+
+    <div class="panel mp-picker-card">
+      <div class="panel-title">Choose a dataset</div>
+      <div class="mp-dataset-grid" id="mp-dataset-grid"></div>
+    </div>
+
+    <!-- Setup detail: intro + preview + scenario/costs, populated on dataset select -->
+    <div class="panel mp-setup-card hidden" id="mp-setup-detail">
+      <aside class="callout-label mp-intro-quote" id="mp-intro">
+        <div class="mp-twain-nameplate">
+          <img src="img/mr_twain.svg" class="mp-twain-avatar mp-twain-avatar--lg" alt="">
+          <span class="mp-twain-name">Mr. Twain</span>
+        </div>
+        <span id="mp-intro-text"></span>
+      </aside>
+
+      <div class="mp-preview">
+        <div class="mp-preview-stats" id="mp-preview-stats"></div>
+      </div>
+
+      <div class="mp-setup-row" id="mp-cost-fn-row">
+        <label class="mp-label" id="mp-cost-fn-label" for="mp-cost-fn">Missing an event costs</label>
+        <div class="mp-slider-row">
+          <input type="range" id="mp-cost-fn" min="1" max="50" step="1" value="10">
+          <span class="mp-cost-display">$<span id="mp-cost-fn-val">10</span></span>
+        </div>
+      </div>
+
+      <div class="mp-setup-row" id="mp-cost-fp-row">
+        <label class="mp-label" id="mp-cost-fp-label" for="mp-cost-fp">A false alarm costs</label>
+        <div class="mp-slider-row">
+          <input type="range" id="mp-cost-fp" min="1" max="20" step="1" value="1">
+          <span class="mp-cost-display">$<span id="mp-cost-fp-val">1</span></span>
+        </div>
+      </div>
+
+    </div>
+
+    </div><!-- end mp-setup-cols -->
+  </div>
+
+  <!-- ── Game screen (hidden until started) ────────────────────────────────── -->
+  <div id="mp-game" class="hidden">
+
+    <!-- EDA panel: 0 · Dataset Overview, always visible at top of game screen -->
+    <div class="panel mp-eda-card" id="mp-eda-panel">
+      <div class="panel-head">
+        <div class="panel-title" id="mp-eda-title">Explore the data</div>
+      </div>
+      <aside class="callout-label hidden" id="mp-eda-note"></aside>
+      <div id="mp-eda-body">
+        <div class="mp-eda-charts">
+          <div class="mp-eda-col">
+            <div class="mp-eda-chart-title" id="mp-eda-title1"></div>
+            <div class="mp-eda-chart-wrap"><div id="mp-eda-chart1"></div></div>
+          </div>
+          <div class="mp-eda-col">
+            <div class="mp-eda-chart-title" id="mp-eda-title2"></div>
+            <div class="mp-eda-chart-wrap"><div id="mp-eda-chart2"></div></div>
+            <p class="mp-eda-hint" id="mp-eda-hint2"></p>
+          </div>
+          <div class="mp-eda-col">
+            <div class="mp-eda-chart-title" id="mp-eda-title3"></div>
+            <div class="mp-eda-chart-wrap"><div id="mp-eda-chart3"></div></div>
+          </div>
+        </div>
+        <div id="mp-eda-legend" class="mp-eda-legend hidden"></div>
+      </div>
+    </div>
+
+    <!-- Centered reveal button — shows the game panels below -->
+    <div class="mp-reveal-row" id="mp-reveal-row">
+      <button class="btn-reveal" id="mp-reveal-game-btn">Done exploring? Start modeling.</button>
+    </div>
+
+    <!-- Game panels (hidden until reveal button clicked) -->
+    <div id="mp-game-panels" class="hidden">
+
+    <!-- Info bar: frozen costs shown after setup -->
+    <div class="mp-info-bar panel">
+      <span id="mp-info-scenario" class="mp-info-chip"></span>
+      <span id="mp-info-cost-group">
+        <span class="mp-info-sep">|</span>
+        <span><span id="mp-info-fn-label">Miss event</span>: <strong id="mp-info-fn"></strong></span>
+        <span class="mp-info-sep">|</span>
+        <span><span id="mp-info-fp-label">False alarm</span>: <strong id="mp-info-fp"></strong></span>
+      </span>
+    </div>
+
+    <!-- One-line mission callout, populated from datasets.yaml game_note -->
+    <aside class="callout-label hidden" id="mp-game-callout"></aside>
+
+    <!-- Ship result panel (hidden until shipped) -->
+    <div class="panel hidden" id="mp-ship-result">
+      <div class="panel-title">Result</div>
+      <div id="mp-ship-content"></div>
+    </div>
+
+    <!-- Main two-panel row: actions (1/3, left) + results (2/3, right) -->
+    <div class="mp-main-row">
+
+      <!-- Action panel (left): what the player does -->
+      <div class="panel mp-action-panel">
+        <div class="panel-title">Actions</div>
+        <p class="mp-quip hidden" id="mp-quip"></p>
+        <p class="mp-node-desc" id="mp-node-desc"></p>
+        <div id="mp-train-buttons"></div>
+        <div id="mp-explore-buttons"></div>
+        <aside class="callout-label hidden" id="mp-trap"></aside>
+
+        <!-- Tune-threshold subpanel: shown for tunable models only -->
+        <div id="mp-tune-subpanel" class="mp-tune-subpanel hidden">
+          <div class="panel-title mp-section-title">Tune threshold</div>
+          <div class="mp-slider-row">
+            <input type="range" id="mp-threshold-slider" min="0.01" max="0.99" step="0.01" value="0.5">
+            <span class="mp-cost-display">t&nbsp;=&nbsp;<span id="mp-threshold-val">0.50</span></span>
+          </div>
+          <span class="mp-thr-metrics">
+            <span class="mp-cell-acc">Acc&nbsp;<span id="mp-thr-acc">-</span></span>
+            <span class="mp-cell-f1">F1&nbsp;<span id="mp-thr-f1">-</span></span>
+            <span class="mp-cell-cost">Cost&nbsp;<span id="mp-thr-cost">-</span></span>
+          </span>
+          <button id="mp-commit-btn">Commit to log</button>
+        </div>
+
+        <!-- Tune-k subpanel: shown for the KNN model only (k is its lever) -->
+        <div id="mp-ktune-subpanel" class="mp-tune-subpanel hidden">
+          <div class="panel-title mp-section-title">Tune k (neighbours)</div>
+          <div class="mp-slider-row">
+            <input type="range" id="mp-k-slider" min="0" max="9" step="1" value="2">
+            <span class="mp-cost-display">k&nbsp;=&nbsp;<span id="mp-k-val">5</span></span>
+          </div>
+          <span class="mp-thr-metrics">
+            <span class="mp-cell-acc">Acc&nbsp;<span id="mp-k-acc">-</span></span>
+            <span class="mp-cell-f1">F1&nbsp;<span id="mp-k-f1">-</span></span>
+            <span class="mp-cell-cost">Cost&nbsp;<span id="mp-k-cost">-</span></span>
+          </span>
+          <button id="mp-k-commit-btn">Commit to log</button>
+        </div>
+      </div>
+
+      <!-- Results panel (right): what the player sees -->
+      <div class="panel mp-spotlight-panel" id="mp-spotlight-panel">
+        <div id="mp-spotlight-empty" class="mp-spotlight-empty">
+          Train a model to see results here.
+        </div>
+        <div id="mp-spotlight-content" class="hidden">
+          <div id="mp-model-name" class="mp-model-name"></div>
+          <p class="mp-data-note">Scores: 5-fold cross-validation on the training data.</p>
+
+          <div class="mp-metric-bars">
+            <div class="mp-metric-row">
+              <span class="mp-metric-label">Accuracy</span>
+              <div class="mp-bar-track"><div class="mp-bar mp-bar-acc" id="mp-bar-acc"></div></div>
+              <span class="mp-metric-val" id="mp-val-acc">-</span>
+            </div>
+            <div class="mp-metric-row">
+              <span class="mp-metric-label">Macro F1</span>
+              <div class="mp-bar-track"><div class="mp-bar mp-bar-f1" id="mp-bar-f1"></div></div>
+              <span class="mp-metric-val" id="mp-val-f1">-</span>
+            </div>
+            <div class="mp-metric-row" id="mp-cost-metric-row">
+              <span class="mp-metric-label">Real cost</span>
+              <div class="mp-bar-track"><div class="mp-bar mp-bar-cost" id="mp-bar-cost"></div></div>
+              <span class="mp-metric-val" id="mp-val-cost">-</span>
+            </div>
+          </div>
+
+          <!-- Sweep curve (tunable models only) sits left of the confusion matrix;
+               when hidden, the CM column stands alone at its capped width. -->
+          <div class="mp-charts-row">
+            <div id="mp-sweep-section" class="mp-sweep-col hidden">
+              <div class="panel-title mp-section-title">Cost vs. threshold</div>
+              <div class="mp-sweep-wrap"><div id="mp-sweep-chart"></div></div>
+              <p class="mp-data-note">Grey dashed line marks the cost-optimal threshold; the black line is your current setting - drag the slider to match it.</p>
+            </div>
+
+            <div id="mp-kcurve-section" class="mp-sweep-col hidden">
+              <div class="panel-title mp-section-title">Cost vs. k (validation curve)</div>
+              <div class="mp-sweep-wrap"><div id="mp-kcurve-chart"></div></div>
+              <p class="mp-data-note">Small k overfits (high variance), large k underfits (high bias). Grey dashed line marks the cost-optimal k; the black line is your current setting.</p>
+            </div>
+
+            <div class="mp-cm-col">
+              <div class="panel-title mp-section-title">Confusion matrix (pooled from cross-validation)</div>
+              <div class="mp-cm-wrap"><div id="mp-cm-chart"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end mp-main-row -->
+
+    <!-- Experiment log -->
+    <div class="panel" id="mp-log-panel">
+      <div class="panel-title">Experiment Log</div>
+      <p class="mp-log-empty" id="mp-log-empty">No experiments yet - train a model and commit it to the log.</p>
+      <table class="mp-log-table hidden" id="mp-log-table">
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Tuning</th>
+            <th>Accuracy</th>
+            <th>Macro F1</th>
+            <th id="mp-log-th-cost">Real Cost</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="mp-log-tbody"></tbody>
+      </table>
+    </div>
+
+    </div><!-- end mp-game-panels -->
+
+  </div><!-- end mp-game -->
+
+  <!-- Stage instruction overlay: center-screen popup for stage 1 (EDA) and stage 2 (game) -->
+  <div id="mp-stage-overlay" class="mp-stage-overlay hidden">
+    <div class="mp-stage-box">
+      <div class="mp-stage-title">
+        <img src="img/mr_twain.svg" class="mp-twain-avatar" alt="">
+        <span class="mp-stage-title-sep" aria-hidden="true">·</span>
+        <span id="mp-stage-title"></span>
+      </div>
+      <div class="mp-stage-body">
+        <p id="mp-stage-text" class="mp-stage-text"></p>
+        <button id="mp-stage-letsgo" class="mp-stage-letsgo">Let's go</button>
+      </div>
+    </div>
+  </div>
+
+</section>

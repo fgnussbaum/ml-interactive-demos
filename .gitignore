@@ -15,7 +15,15 @@ venv/
 Thumbs.db
 
 # Testing and Ideation
-*.md
+CLAUDE.md
+.claude/
+docs/
 *.json
+# committed precomputed demo assets (single source of truth)
+!site/data/*.json
 _testing/
+_local/
 plots/
+*.png
+
+data/datasets/

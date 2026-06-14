@@ -1,0 +1,143 @@
+<section id="demo-decision_tree" class="demo-section">
+  <h2>Decision Tree Explorer</h2>
+  <aside class="callout-label">
+    Can physical measurements predict penguin species?
+    &nbsp;·&nbsp; Palmer Penguins &nbsp;·&nbsp; 333 penguins, 3 species, 4 features
+  </aside>
+
+  <!-- Panel 0: Dataset Overview -->
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-title">0 &middot; Dataset Overview</span>
+      <button id="dt-eda-toggle" class="btn-reveal">Show Data for Penguins Data Set ▼</button>
+    </div>
+    <div id="dt-eda-content" style="display:none">
+      <aside class="callout-label">
+        First plot: Chinstrap lives only on Dream, Gentoo only on Biscoe. We don't use the "island" feature for the tree models below, just shown here for context.<br>
+        Second plot: Bill length and depth are negatively correlated across the full dataset, but positively within each species. This is a classic case of Simpson's paradox.
+      </aside>
+      <div class="dt-eda-row">
+        <div class="dt-eda-chart-wrap"><div id="dt-eda-island"></div></div>
+        <div class="dt-eda-chart-wrap">
+          <div id="dt-eda-species"></div>
+          <button id="dt-simpson-btn" class="dt-simpson-btn" title="Simpson's paradox: reveal per-group and global regression lines">
+            <svg viewBox="0 0 24 28" width="26" height="30" xmlns="http://www.w3.org/2000/svg">
+              <polygon points="2,16 3,9 6,13 8,6 10,11 12,4 14,11 16,6 18,13 21,9 22,16" fill="#FFD900"/>
+              <ellipse cx="12" cy="21" rx="8.5" ry="7" fill="#FFD900" stroke="#222" stroke-width="0.9"/>
+              <circle cx="9"    cy="19.5" r="1.5" fill="white"/>
+              <circle cx="15"   cy="19.5" r="1.5" fill="white"/>
+              <circle cx="9.5"  cy="20"   r="0.7"  fill="#111"/>
+              <circle cx="15.5" cy="20"   r="0.7"  fill="#111"/>
+              <path d="M 9 22.5 Q 12 24.5 15 22.5" stroke="#222" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel 1: Grow Your Tree -->
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-title">1 &middot; Grow Your Tree</span>
+      <div class="dt-controls">
+        <label>Max depth: <span id="dt-depth-val">1</span>
+          <input type="range" id="dt-depth" min="1" max="5" value="1">
+        </label>
+      </div>
+    </div>
+    <aside class="callout-label">
+      Adjust max depth to control how far the tree splits. Shallower trees generalise better - deeper trees overfit to training data.
+    </aside>
+    <div class="dt-tree-section">
+      <div class="dt-tree-wrap">
+        <div id="dt-tree-svg"></div>
+      </div>
+      <div class="dt-tree-meta">
+        <div id="dt-acc-text" class="dt-acc"></div>
+        <div class="dt-imp-title">Confusion Matrix</div>
+        <div class="dt-cm-row">
+          <div class="dt-cm-col">
+            <div class="dt-cm-subtitle">Training</div>
+            <div id="dt-cm-train"></div>
+          </div>
+          <div class="dt-cm-col">
+            <div class="dt-cm-subtitle">Test set</div>
+            <div id="dt-cm-test"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel 2: Random Forest -->
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-title">2 &middot; Random Forest</span>
+      <button id="dt-rf-btn" class="btn-reveal">Compare with Random Forest (100 trees) ▼</button>
+    </div>
+    <div id="dt-rf-content" style="display:none">
+    <aside class="callout-label">
+      The random forest shown here was obtained by training 100 trees on bootstrap samples with random feature subsets, then majority-votes their predictions.<br>
+      The forest grid shows each individual tree. Hover any dot for details.
+    </aside>
+      <div id="dt-rf-loading" class="dt-loading" style="display:none">Computing&hellip;</div>
+      <div class="dt-tree-section">
+        <div class="dt-rf-curve-wrap">
+          <div id="dt-rf-grid"></div>
+        </div>
+        <div class="dt-compare-cols">
+          <div class="dt-compare-col">
+            <div class="dt-compare-col-head">Random Forest &middot; 100 trees</div>
+            <div id="dt-cmp-rf-acc" class="dt-acc"></div>
+            <div id="dt-cmp-rf-report"></div>
+            <div class="dt-imp-title">Feature importance</div>
+            <div id="dt-cmp-rf-imp"></div>
+          </div>
+          <div class="dt-compare-col">
+            <div class="dt-compare-col-head">Decision Tree &middot; depth <span id="dt-cmp-depth">1</span></div>
+            <div id="dt-cmp-dt-acc" class="dt-acc"></div>
+            <div id="dt-cmp-dt-report"></div>
+            <div class="dt-imp-title">Feature importance</div>
+            <div id="dt-cmp-dt-imp"></div>
+          </div>
+        </div>
+      </div>
+      <aside class="callout-label" style="margin-top:0.75rem">
+        Out-of-bag (OOB): Each tree trains on a bootstrap sample of roughly 63% of the data. The remaining samples are never seen by that tree and give a free per-tree accuracy estimate without needing a separate test set.<br>
+        The panel to the right places the single decision tree (using depth as per your slider position) and the random forest side by side on accuracy, per-class precision/recall, and feature importance. Move the slider to see how depth trades off against the forest.
+      </aside>
+    </div>
+  </div>
+
+  <!-- Panel 3: Decision Boundaries -->
+  <div id="dt-bounds-panel" class="panel" style="display:none">
+    <div class="panel-head">
+      <span class="panel-title">3 &middot; Decision Boundaries</span>
+      <button id="dt-bounds-btn" class="btn-reveal" disabled>Show ▼</button>
+    </div>
+    <div id="dt-bounds-content" style="display:none">
+      <aside class="callout-label">
+        Select a feature pair to see how each model partitions the 2D space. Both models are re-trained on the two selected features only. Decision tree depth follows the Panel 1 slider.
+      </aside>
+      <div class="dt-bounds-controls">
+        <label class="dt-bounds-pair-label">Feature pair:
+          <select id="dt-bounds-pair"></select>
+        </label>
+      </div>
+      <div id="dt-bounds-loading" class="dt-loading" style="display:none">Computing&hellip;</div>
+      <div class="dt-bounds-images">
+        <div class="dt-bounds-img-col">
+          <div class="dt-bounds-img-head">Decision Tree &middot; depth <span id="dt-bounds-depth">1</span></div>
+          <div id="dt-bounds-dt-plot" class="dt-bounds-plot"></div>
+        </div>
+        <div class="dt-bounds-img-col">
+          <div class="dt-bounds-img-head">Random Forest &middot; 100 trees</div>
+          <div id="dt-bounds-rf-plot" class="dt-bounds-plot"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="dt-node-tooltip" class="dt-node-tooltip"></div>
+</section>

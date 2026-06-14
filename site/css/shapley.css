@@ -1,0 +1,329 @@
+/* ── Shapley Values demo ─────────────────────────────────────────────────── */
+
+/* Panel 0 · scatter row */
+.shap-scatter-row {
+  display: flex;
+  gap: 0.5rem;
+  overflow: hidden;
+}
+
+.shap-scatter-cell {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.shap-scatter-cell > div {
+  width: 100%;
+}
+
+/* Panel 0 · scatter legend */
+.shap-scatter-legend {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  font-size: 0.8rem;
+  color: #555;
+  padding: 0.3rem 0 0.1rem;
+  flex-wrap: wrap;
+}
+
+.shap-legend-label {
+  font-weight: 600;
+  color: #444;
+}
+
+.shap-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.shap-legend-cross {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.shap-legend-cross::before,
+.shap-legend-cross::after {
+  content: '';
+  position: absolute;
+  background: #888888;
+  border-radius: 1px;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  margin-top: -0.75px;
+}
+
+.shap-legend-cross::before { transform: rotate(45deg); }
+.shap-legend-cross::after  { transform: rotate(-45deg); }
+
+.shap-legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #888888;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+
+/* Panels 1+2 · house table beside waterfall; reflows to one column when narrow */
+.shap-explain-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.shap-explain-row > * {
+  min-width: 0;
+}
+
+/* Panel 1 · house table */
+.shap-house-table-wrap {
+  overflow-x: auto;
+}
+
+.shap-house-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.shap-house-table th {
+  text-align: right;
+  font-weight: 600;
+  padding: 0.35rem 0.4rem;
+  border-bottom: 2px solid #ccc;
+  white-space: nowrap;
+  color: #444;
+}
+
+.shap-house-table th:first-child {
+  text-align: left;
+}
+
+.shap-house-table td {
+  text-align: right;
+  padding: 0.35rem 0.4rem;
+  border-bottom: 1px solid #eee;
+  white-space: nowrap;
+}
+
+.shap-house-table td:first-child {
+  text-align: left;
+}
+
+.shap-house-row:last-child td {
+  border-bottom: none;
+}
+
+.shap-house-row.shap-row-active td {
+  background: #f4faf7;
+}
+
+.shap-house-row[data-sample] {
+  cursor: pointer;
+}
+
+.shap-house-row[data-sample]:not(.shap-row-active):hover td {
+  background: #f7f7f7;
+}
+
+.shap-ref-row td {
+  color: #888;
+  font-style: italic;
+}
+
+.shap-color-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 0.4rem;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+/* overrides btn-reveal padding for compact table context */
+.shap-explain-btn {
+  padding: 0.2rem 0.6rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.shap-pred-col {
+  font-weight: 700;
+}
+
+.shap-table-cross {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  position: relative;
+  flex-shrink: 0;
+  margin-right: 0.4rem;
+  vertical-align: middle;
+}
+
+.shap-table-cross::before,
+.shap-table-cross::after {
+  content: '';
+  position: absolute;
+  background: #888888;
+  border-radius: 1px;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  margin-top: -0.75px;
+}
+
+.shap-table-cross::before { transform: rotate(45deg); }
+.shap-table-cross::after  { transform: rotate(-45deg); }
+
+.shap-desc {
+  font-size: 0.85rem;
+  color: #666;
+  margin: 0.5rem 0 0;
+  font-style: italic;
+}
+
+/* Reveal row spacing */
+.reveal-row {
+  display: flex;
+  justify-content: center;
+  padding: 0.75rem 0;
+}
+
+/* Panel 2 · waterfall */
+.shap-waterfall-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+/* pinned icon toggle for the coalition table panel, top-right of the waterfall */
+.shap-coalition-icon-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  background: rgba(255,255,255,0.9);
+  border: 1.5px solid #ccc;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #555;
+  cursor: pointer;
+  line-height: 1;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.shap-coalition-icon-btn:hover {
+  border-color: #2d9c5c;
+  color: #2d9c5c;
+  background: #f4faf7;
+}
+
+.shap-coalition-icon-btn.active {
+  border-color: #00662c;
+  color: #00662c;
+  background: #f4faf7;
+  box-shadow: 0 0 0 2px rgba(0,102,44,0.25);
+}
+
+/* Coalition controls */
+.shap-coalition-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.shap-coalition-controls select {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+/* Coalition table */
+.shap-coalition-table-wrap {
+  overflow-x: auto;
+}
+
+.shap-coalition-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.shap-coalition-table th {
+  text-align: right;
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+  border-bottom: 2px solid #ccc;
+  white-space: nowrap;
+  color: #444;
+}
+
+.shap-coalition-table th:first-child {
+  text-align: left;
+}
+
+.shap-coalition-table td {
+  text-align: right;
+  padding: 0.3rem 0.75rem;
+  border-bottom: 1px solid #eee;
+  white-space: nowrap;
+}
+
+.shap-coalition-table td:first-child {
+  text-align: left;
+  font-family: monospace;
+  color: #555;
+}
+
+.shap-coalition-table .shap-avg-row td {
+  font-weight: 700;
+  border-top: 2px solid #ccc;
+  border-bottom: none;
+  background: #f4faf7;
+  color: #00662c;
+}
+
+.shap-coalition-table .shap-avg-row td:first-child {
+  color: #00662c;
+}
+
+.shap-marginal-pos { color: #2d9c5c; }
+.shap-marginal-neg { color: #49080e; }
+
+/* Panel 3 · global summary */
+.shap-summary-row {
+  display: flex;
+  gap: 1rem;
+  overflow: hidden;
+}
+
+.shap-summary-half {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.shap-summary-half > div {
+  width: 100%;
+}

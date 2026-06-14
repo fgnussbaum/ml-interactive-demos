@@ -1,0 +1,116 @@
+<section id="demo-neural_network" class="demo-section">
+  <h2>Neural Networks</h2>
+  <aside class="callout-label">
+    Can a machine learn a spiral? A single straight line can't - but stacking layers of non-linear neurons can.
+    Synthetic 2D binary classification &nbsp;·&nbsp; 200 points, 7 datasets of increasing difficulty.
+  </aside>
+
+  <!-- Panel 1: The Data (Hook) -->
+  <div class="panel">
+    <span class="panel-title">1 · The Data</span>
+    <div class="nn-data-controls">
+      <div class="nn-dataset-btns">
+        <div class="nn-dataset-item">
+          <button class="nn-dataset-btn" data-dataset="blobs">Blobs</button>
+          <canvas class="nn-dataset-preview" id="nn-prev-blobs" width="72" height="72"></canvas>
+        </div>
+        <div class="nn-dataset-item nn-dataset-item--active">
+          <button class="nn-dataset-btn nn-dataset-btn--active" data-dataset="xor">XOR</button>
+          <canvas class="nn-dataset-preview" id="nn-prev-xor" width="72" height="72"></canvas>
+        </div>
+        <div class="nn-dataset-item">
+          <button class="nn-dataset-btn" data-dataset="circle">Circle</button>
+          <canvas class="nn-dataset-preview" id="nn-prev-circle" width="72" height="72"></canvas>
+        </div>
+        <div class="nn-dataset-item">
+          <button class="nn-dataset-btn" data-dataset="spiral">Spiral</button>
+          <canvas class="nn-dataset-preview" id="nn-prev-spiral" width="72" height="72"></canvas>
+        </div>
+        <div class="nn-dataset-item">
+          <button class="nn-dataset-btn" data-dataset="moons">Moons</button>
+          <canvas class="nn-dataset-preview" id="nn-prev-moons" width="72" height="72"></canvas>
+        </div>
+        <div class="nn-dataset-item">
+          <button class="nn-dataset-btn" data-dataset="checkerboard">Checker</button>
+          <canvas class="nn-dataset-preview" id="nn-prev-checkerboard" width="72" height="72"></canvas>
+        </div>
+        <div class="nn-dataset-item">
+          <button class="nn-dataset-btn" data-dataset="star">Star</button>
+          <canvas class="nn-dataset-preview" id="nn-prev-star" width="72" height="72"></canvas>
+        </div>
+      </div>
+      <div class="nn-data-options">
+        <label class="nn-inline-label">
+          Train/test split:&nbsp;<strong id="nn-split-val">70</strong>%
+          <input type="range" id="nn-split-slider" min="50" max="90" step="5" value="70">
+        </label>
+        <label class="nn-inline-label">
+          <input type="checkbox" id="nn-show-test"> Show test points
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel 2: Network + Output (Exploration + Aha) -->
+  <div class="panel nn-main-panel">
+    <span class="panel-title">2 · Build &amp; Train</span>
+
+    <div class="nn-workspace">
+
+      <!-- Left: architecture + network diagram + training controls -->
+      <div class="nn-left">
+        <div class="nn-arch-controls">
+          <label class="nn-inline-label">
+            Activation:
+            <select id="nn-activation-select">
+              <option value="relu" selected>ReLU</option>
+              <option value="tanh">tanh</option>
+              <option value="sigmoid">sigmoid</option>
+              <option value="linear">linear</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Network diagram: entirely built by JS -->
+        <div id="nn-network-diagram" class="nn-network-diagram"></div>
+
+        <div class="nn-train-controls">
+          <label class="nn-inline-label">
+            Learning rate:&nbsp;<strong id="nn-lr-val">0.03</strong>
+            <input type="range" id="nn-lr-slider" min="0" max="6" step="1" value="3">
+          </label>
+          <label class="nn-inline-label">
+            Batch size:&nbsp;<strong id="nn-bs-val">16</strong>
+            <input type="range" id="nn-bs-slider" min="0" max="4" step="1" value="2">
+          </label>
+          <div class="nn-btn-row">
+            <button id="nn-run-btn">&#9654; Run</button>
+            <button id="nn-reset-btn">&#8635; Reset</button>
+          </div>
+          <div class="nn-stats-row">
+            <span>Epoch:&nbsp;<strong id="nn-epoch-val">—</strong></span>
+            <span>Train:&nbsp;<strong id="nn-train-loss-val">—</strong></span>
+            <span>Test:&nbsp;<strong id="nn-test-loss-val">—</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: decision boundary + loss chart -->
+      <div class="nn-right">
+        <div class="nn-boundary-wrap">
+          <div class="panel-title">Decision boundary</div>
+          <canvas id="nn-boundary-canvas" width="300" height="300"></canvas>
+        </div>
+        <div class="nn-loss-wrap">
+          <div id="nn-loss-chart"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <aside class="callout-label">
+    Each hidden neuron learns a simple cut through the input space. The output neuron combines them. Watch the squares as training runs - then try switching to <strong>linear</strong> activation.
+  </aside>
+
+</section>

@@ -1,0 +1,323 @@
+/* ── Data controls (Panel 1) ─────────────────────────────────────── */
+.nn-data-controls {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.nn-dataset-btns {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.nn-dataset-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.nn-dataset-btn {
+  width: 72px;
+  padding: 0.25rem 0;
+  border: 1px solid #ccc;
+  background: #fff;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.nn-dataset-btn--active {
+  border-color: #00662c;
+  background: #f4faf7;
+  color: #00662c;
+  font-weight: 600;
+}
+
+.nn-dataset-preview {
+  width: 72px;
+  height: 72px;
+  border: 1.5px solid #ddd;
+  border-radius: 3px;
+  display: block;
+  cursor: pointer;
+  background: #f8f8f8;
+}
+
+.nn-dataset-item--active .nn-dataset-preview {
+  border-color: #00662c;
+  border-width: 2px;
+}
+
+.nn-data-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  justify-content: center;
+  padding-top: 0.25rem;
+}
+
+/* ── Inline label ────────────────────────────────────────────────── */
+.nn-inline-label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.nn-inline-label input[type="range"] {
+  width: clamp(80px, 7vw, 120px);
+}
+
+/* ── Main workspace: two-column ─────────────────────────────────── */
+.nn-main-panel {
+  overflow: hidden;
+}
+
+.nn-workspace {
+  display: grid;
+  grid-template-columns: 1fr 260px;
+  gap: 1.4rem;
+  margin-top: 0.75rem;
+  align-items: start;
+}
+
+/* ── Left column ─────────────────────────────────────────────────── */
+.nn-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.nn-arch-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* ── Network diagram container ───────────────────────────────────── */
+.nn-network-diagram {
+  --nn-head-h: 64px;             /* reserved zone above the top-neuron line */
+  display: flex;
+  align-items: flex-start;       /* top-align every column */
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 0 0.5rem;
+  min-height: 160px;
+  position: relative;
+}
+
+/* ── Columns (input · hidden · output) ───────────────────────────── */
+.nn-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+/* Fixed-height head above the neurons; bottom-aligned content keeps every
+   column's top neuron on one line. Hidden cols carry their +/- buttons here;
+   input/output carry their label. */
+.nn-col-head {
+  height: var(--nn-head-h);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.nn-col-label {
+  font-size: 0.7rem;
+  color: #666;
+  margin-bottom: 4px;
+  text-align: center;
+}
+
+.nn-col-label--input {
+  font-weight: 600;
+  color: #444;
+}
+
+.nn-neuron-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.nn-neuron {
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid #bbb;
+  border-radius: 3px;
+  background: #f0f0f0;
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Paired +/- neuron buttons, sitting just above the top neuron of a layer */
+.nn-neuron-btn-row {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.nn-neuron-btn,
+.nn-bracket-btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  font-size: 1rem;
+  line-height: 1;
+  border: 1px solid #aaa;
+  background: #fafafa;
+  border-radius: 3px;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nn-neuron-btn:hover:not(:disabled),
+.nn-bracket-btn:hover:not(:disabled) {
+  background: #f5f5f5;
+  border-color: #999;
+}
+
+.nn-neuron-btn:disabled,
+.nn-bracket-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── Hidden-layers bracket (absolute overlay, JS-positioned) ─────── */
+.nn-bracket {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;          /* let clicks fall through except controls */
+}
+
+.nn-bracket-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 4px 3px;
+  font-size: 0.82rem;
+  color: #555;
+  pointer-events: auto;
+  white-space: nowrap;   /* keep one line so the bracket offset stays fixed at any width */
+}
+
+.nn-layer-count {
+  font-weight: 700;
+  color: #444;
+  min-width: 1ch;
+  text-align: center;
+}
+
+.nn-bracket-label {
+  color: #555;
+}
+
+/* Span line with short downward feet at each end */
+.nn-bracket-line {
+  width: 100%;
+  height: 8px;
+  border: 1px solid #ccc;
+  border-bottom: none;
+  box-sizing: border-box;
+}
+
+.nn-bracket-line--empty {
+  visibility: hidden;
+}
+
+/* ── Synapse SVG overlay ─────────────────────────────────────────── */
+.nn-synapse-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 0;
+}
+
+/* ── Flowing synapse animation ──────────────────────────────────── */
+/* Edges are always dashed. The flow animation runs only while training;
+   pausing holds the current dash position, resuming continues from there. */
+@keyframes nn-flow {
+  from { stroke-dashoffset: 13; }
+  to   { stroke-dashoffset: 0; }
+}
+
+.nn-synapse-line {
+  stroke-dasharray: 8 5;
+  animation: nn-flow 0.5s linear infinite;
+  animation-play-state: paused;
+}
+
+.nn-synapse-svg--flowing .nn-synapse-line {
+  animation-play-state: running;
+}
+
+/* ── Training controls ───────────────────────────────────────────── */
+.nn-train-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-top: 1px solid #eee;
+  padding-top: 0.6rem;
+}
+
+.nn-btn-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.nn-stats-row {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.85rem;
+  color: #444;
+}
+
+/* ── Right column ────────────────────────────────────────────────── */
+.nn-right {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.nn-boundary-wrap {
+  overflow: hidden;
+}
+
+.nn-boundary-wrap canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #ddd;
+  border-radius: 3px;
+}
+
+.nn-loss-wrap {
+  overflow: hidden;
+}

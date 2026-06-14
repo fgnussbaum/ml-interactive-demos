@@ -1,0 +1,104 @@
+<section id="demo-overfitting" class="demo-section">
+  <h2>Overfitting &amp; Underfitting</h2>
+  <aside class="callout-label">
+    Here we check out fitting different polynomials to synthetic data.
+    Linear regression is a special case we already know - polynomial degree one.
+    Higher-order polynomials are more complex model.
+    <br>
+    For the given data we explore: What polynomial model is neither too complex nor too simple for the data?
+  </aside>
+
+  <!-- Panel 1: Controls + main chart -->
+  <div class="panel">
+    <div class="panel-title">1 &middot; Fit the Data</div>
+    <div class="of-controls">
+      <label>
+        Scenario:
+        <select id="of-scenario">
+          <option value="cubic" selected>Cubic</option>
+          <option value="sine">Sine</option>
+          <option value="linear">Linear</option>
+          <option value="surprise">Surprise</option>
+        </select>
+      </label>
+      <label>
+        Train split: <span id="of-n-val">50</span>%
+        <input type="range" id="of-n" min="10" max="90" value="50" step="5">
+      </label>
+      <label>
+        Degree: <span id="of-degree-val">1</span>
+        <input type="range" id="of-degree" min="0" max="20" value="1">
+      </label>
+      <span id="of-main-rmse" class="of-main-rmse"></span>
+    </div>
+    <div class="plot-constrained" style="overflow:hidden">
+      <div id="of-main-chart"></div>
+    </div>
+  <!-- Nudge + held-out toggle -->
+  <aside id="of-nudge" class="callout-label">
+    Did you find a degree that fits the training data well?
+    Yes? But would it also generalize to data the model has never seen?
+  </aside>
+  <div class="of-controls">
+    <button id="of-test-toggle" class="btn-reveal">Show held-out data</button>
+  </div>
+  </div>
+
+  <div id="of-reveal-section" class="hidden">
+
+  <!-- Panel 2: Comparison panels -->
+  <div class="panel">
+    <div class="panel-title">2 &middot; Compare Degrees</div>
+    <div class="panel-row-3">
+      <div class="of-panel">
+        <div class="panel-title of-panel-title">Underfitting: degree 0</div>
+        <div id="of-panel-underfit"></div>
+        <div id="of-panel-underfit-rmse" class="of-panel-rmse"></div>
+      </div>
+      <div class="of-panel" id="of-panel-best-wrapper">
+        <div class="panel-title of-panel-title" id="of-panel-best-title">Best fit</div>
+        <div id="of-panel-best"></div>
+        <div id="of-panel-best-rmse" class="of-panel-rmse"></div>
+        <div id="of-panel-best-placeholder" class="of-placeholder">
+          Which degree generalizes best?<br>
+          Toggle held-out data to find out.
+        </div>
+      </div>
+      <div class="of-panel">
+        <div class="panel-title of-panel-title">Overfitting: degree 20</div>
+        <div id="of-panel-overfit"></div>
+        <div id="of-panel-overfit-rmse" class="of-panel-rmse"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel 2: RMSE by degree -->
+  <div class="panel plot-constrained">
+    <div class="panel-title">3 &middot; RMSE by Polynomial Degree</div>
+    <div id="of-rmse-chart"></div>
+  </div>
+
+  <!-- Bridge nudge -->
+  <aside class="callout-label">
+    The RMSE chart shows <em>what</em> happens. But <em>why</em> does held-out error turn back up? Press the button below to find out.
+  </aside>
+
+  <!-- Reveal button -->
+  <div class="of-controls">
+    <button id="of-bv-btn" class="btn-reveal">Explore bias vs. variance &#9660;</button>
+  </div>
+
+  <!-- Panel 3: Bias-variance (hidden until revealed) -->
+  <div id="of-bv-panel" class="panel plot-constrained hidden">
+    <div class="panel-title">4 &middot; Why the Sweet Spot Exists</div>
+    <div id="of-bv-chart"></div>
+    <aside class="callout-label">
+      All different curves here represent different data samples drawn from the "true" data distribution. How do error curves behave for these different data samples?<br>
+      Low degree: every data sample gives nearly the same (wrong) curve because the models is not flexible enough to fit the data: <strong>high bias</strong>, low variance.<br>
+      High degree: the curves change wildly with the data sample: low bias, <strong>high variance</strong>.<br>
+      The sweet spot is where neither dominates.
+    </aside>
+  </div>
+
+  </div><!-- end of-reveal-section -->
+</section>

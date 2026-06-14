@@ -1,0 +1,352 @@
+<section id="demo-classification" class="demo-section">
+  <h2>Classification &amp; Thresholding</h2>
+  <aside class="callout-label">
+    Simple classification demo. Drag the threshold line to classify samples.
+    See how key classification metrics change.
+  </aside>
+
+  <!-- Controls row -->
+  <div class="cl-controls">
+    <label>Dataset:
+      <select id="cl-dataset">
+        <option value="unseparated" selected>Unseparated</option>
+        <option value="separated">Separated</option>
+        <option value="imbalanced">Imbalanced</option>
+      </select>
+    </label>
+  </div>
+
+  <!-- Row 1: Dot plot (left) + Confusion matrix (right) — single panel -->
+  <div class="panel cl-row1">
+
+    <div class="cl-dotplot-wrap">
+      <div class="panel-title">1 &middot; Score Distribution + Threshold Slider</div>
+      <canvas id="cl-canvas"></canvas>
+      <div class="cl-dot-legend">
+        <span class="cl-dot-legend-item">
+          <svg width="14" height="14" viewBox="-7 -7 14 14" xmlns="http://www.w3.org/2000/svg">
+            <rect x="-5" y="-5" width="10" height="10" fill="#ff7f0e" stroke="white" stroke-width="1"/>
+          </svg>
+          positive class
+        </span>
+        <span class="cl-dot-legend-item">
+          <svg width="14" height="14" viewBox="-7 -7 14 14" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="0" cy="0" r="5" fill="#1f77b4" stroke="white" stroke-width="1"/>
+          </svg>
+          negative class
+        </span>
+        <span class="cl-dot-legend-item">
+          <svg width="14" height="14" viewBox="-7 -7 14 14" xmlns="http://www.w3.org/2000/svg">
+            <rect x="-5" y="-5" width="10" height="10" fill="#ff7f0e" stroke="white" stroke-width="1"/>
+            <line x1="-4" y1="-4" x2="4" y2="4" stroke="#d62728" stroke-width="2"/>
+            <line x1="4" y1="-4" x2="-4" y2="4" stroke="#d62728" stroke-width="2"/>
+          </svg>
+          square misclassified
+        </span>
+        <span class="cl-dot-legend-item">
+          <svg width="14" height="14" viewBox="-7 -7 14 14" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="0" cy="0" r="5" fill="#1f77b4" stroke="white" stroke-width="1"/>
+            <line x1="-4" y1="-4" x2="4" y2="4" stroke="#d62728" stroke-width="2"/>
+            <line x1="4" y1="-4" x2="-4" y2="4" stroke="#d62728" stroke-width="2"/>
+          </svg>
+          circle misclassified
+        </span>
+      </div>
+    </div>
+
+    <!-- Accuracy bar -->
+    <div class="cl-acc-bar-wrap">
+      <div class="panel-title">Accuracy</div>
+      <div class="cl-acc-bar">
+        <div class="cl-acc-bar-fill" id="cl-acc-bar-fill"></div>
+      </div>
+      <div class="cl-acc-bar-label" id="cl-acc-bar-label">—</div>
+    </div>
+
+    <!-- Confusion matrix -->
+    <div class="cl-matrix-panel">
+      <div class="panel-title">Confusion Matrix</div>
+      <table class="cl-matrix">
+        <thead>
+          <tr>
+            <th></th>
+            <th class="cl-th-pred">Predicted ■</th>
+            <th class="cl-th-pred">Predicted ⬤</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th class="cl-th-actual">Actual ■</th>
+            <td id="cl-tp" class="cl-cell cl-cell-tp" data-metric="TP" data-tooltip="True Positive: square correctly classified as square">
+              <span class="cl-cell-label">TP</span>
+              <span class="cl-cell-icon-row">
+                <svg width="22" height="22" viewBox="-11 -11 22 22" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="-6" y="-6" width="12" height="12" fill="#ff7f0e" stroke="white" stroke-width="1.5"/>
+                </svg>
+                = <span class="cl-cell-count count">—</span>
+              </span>
+            </td>
+            <td id="cl-fn" class="cl-cell cl-cell-fn" data-metric="FN" data-tooltip="False Negative: square wrongly classified as circle">
+              <span class="cl-cell-label">FN</span>
+              <span class="cl-cell-icon-row">
+                <svg width="22" height="22" viewBox="-11 -11 22 22" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="-6" y="-6" width="12" height="12" fill="#ff7f0e" stroke="white" stroke-width="1.5"/>
+                  <line x1="-5" y1="-5" x2="5" y2="5" stroke="#d62728" stroke-width="2.5"/>
+                  <line x1="5" y1="-5" x2="-5" y2="5" stroke="#d62728" stroke-width="2.5"/>
+                </svg>
+                = <span class="cl-cell-count count">—</span>
+              </span>
+            </td>
+          </tr>
+          <tr>
+            <th class="cl-th-actual">Actual ⬤</th>
+            <td id="cl-fp" class="cl-cell cl-cell-fp" data-metric="FP" data-tooltip="False Positive: circle wrongly classified as square">
+              <span class="cl-cell-label">FP</span>
+              <span class="cl-cell-icon-row">
+                <svg width="22" height="22" viewBox="-11 -11 22 22" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="0" cy="0" r="6" fill="#1f77b4" stroke="white" stroke-width="1.5"/>
+                  <line x1="-5" y1="-5" x2="5" y2="5" stroke="#d62728" stroke-width="2.5"/>
+                  <line x1="5" y1="-5" x2="-5" y2="5" stroke="#d62728" stroke-width="2.5"/>
+                </svg>
+                = <span class="cl-cell-count count">—</span>
+              </span>
+            </td>
+            <td id="cl-tn" class="cl-cell cl-cell-tn" data-metric="TN" data-tooltip="True Negative: circle correctly classified as circle">
+              <span class="cl-cell-label">TN</span>
+              <span class="cl-cell-icon-row">
+                <svg width="22" height="22" viewBox="-11 -11 22 22" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="0" cy="0" r="6" fill="#1f77b4" stroke="white" stroke-width="1.5"/>
+                </svg>
+                = <span class="cl-cell-count count">—</span>
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div><!-- end cl-row1 -->
+
+  <!-- Reveal button -->
+  <div class="cl-reveal-row">
+    <button id="cl-reveal-btn" class="btn-reveal">Show advanced metrics ▼</button>
+  </div>
+
+  <!-- Advanced section (hidden by default) -->
+  <div id="cl-advanced" class="hidden">
+    <!-- Formulas -->
+    <div class="panel">
+      <div class="panel-title">2 &middot; Metrics</div>
+      <aside class="callout-label">
+        Hover any metric card to see its quantities highlighted live on the plot above.
+      </aside>
+      <div class="cl-formula-row">
+
+        <div class="cl-formula-card" data-metric-card="accuracy">
+          <div class="cl-formula-title" style="color:#111">Accuracy</div>
+          <div class="cl-formula-desc">Share of all predictions that are correct.</div>
+          <div class="cl-formula-line">
+            <div class="cl-formula-expr">
+              <span class="cl-frac">
+                <span class="cl-num">
+                  <span class="cl-mvar cl-mvar-tp" data-metric="TP" data-tooltip="True Positives">TP <span class="count">—</span></span>
+                  +
+                  <span class="cl-mvar cl-mvar-tn" data-metric="TN" data-tooltip="True Negatives">TN <span class="count">—</span></span>
+                </span>
+                <span class="cl-den">
+                  <span class="cl-mvar cl-mvar-total" data-metric="TOTAL" data-tooltip="Total samples">Total <span class="count">—</span></span>
+                </span>
+              </span>
+            </div>
+            <div class="cl-formula-val">= <span id="cl-acc-val">—</span></div>
+          </div>
+        </div>
+
+        <div class="cl-formula-card" data-metric-card="precision">
+          <div class="cl-formula-title" style="color:#ff7f0e">Precision</div>
+          <div class="cl-formula-desc">Of all <i>predicted</i> squares, how many are actually squares?</div>
+          <div class="cl-formula-line">
+            <div class="cl-formula-expr">
+              <span class="cl-frac">
+                <span class="cl-num">
+                  <span class="cl-mvar cl-mvar-tp" data-metric="TP" data-tooltip="True Positives">TP <span class="count">—</span></span>
+                </span>
+                <span class="cl-den">
+                  <span class="cl-mvar cl-mvar-pp" data-metric="PP" data-tooltip="Predicted positives P' = TP + FP">P' <span class="count">—</span></span>
+                </span>
+              </span>
+            </div>
+            <span class="cl-formula-sep">=</span>
+            <div class="cl-formula-expr">
+              <span class="cl-frac">
+                <span class="cl-num">
+                  <span class="cl-mvar cl-mvar-tp" data-metric="TP" data-tooltip="True Positives">TP <span class="count">—</span></span>
+                </span>
+                <span class="cl-den">
+                  <span class="cl-mvar cl-mvar-tp" data-metric="TP" data-tooltip="True Positives">TP <span class="count">—</span></span>
+                  +
+                  <span class="cl-mvar cl-mvar-fp" data-metric="FP" data-tooltip="False Positives">FP <span class="count">—</span></span>
+                </span>
+              </span>
+            </div>
+            <div class="cl-formula-val">= <span id="cl-prec-val">—</span></div>
+          </div>
+        </div>
+
+        <div class="cl-formula-card" data-metric-card="recall">
+          <div class="cl-formula-title" style="color:#1f77b4">Recall</div>
+          <div class="cl-formula-desc">Of all <i>actual</i> squares, how many did we catch?</div>
+          <div class="cl-formula-line">
+            <div class="cl-formula-expr">
+              <span class="cl-frac">
+                <span class="cl-num">
+                  <span class="cl-mvar cl-mvar-tp" data-metric="TP" data-tooltip="True Positives">TP <span class="count">—</span></span>
+                </span>
+                <span class="cl-den">
+                  <span class="cl-mvar cl-mvar-p" data-metric="P" data-tooltip="Actual positives P = TP + FN">P <span class="count">—</span></span>
+                </span>
+              </span>
+            </div>
+            <span class="cl-formula-sep">=</span>
+            <div class="cl-formula-expr">
+              <span class="cl-frac">
+                <span class="cl-num">
+                  <span class="cl-mvar cl-mvar-tp" data-metric="TP" data-tooltip="True Positives">TP <span class="count">—</span></span>
+                </span>
+                <span class="cl-den">
+                  <span class="cl-mvar cl-mvar-tp" data-metric="TP" data-tooltip="True Positives">TP <span class="count">—</span></span>
+                  +
+                  <span class="cl-mvar cl-mvar-fn" data-metric="FN" data-tooltip="False Negatives">FN <span class="count">—</span></span>
+                </span>
+              </span>
+            </div>
+            <div class="cl-formula-val">= <span id="cl-rec-val">—</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- end cl-formulas -->
+
+    <!-- Threshold trade-off charts -->
+    <div class="panel">
+      <div class="panel-title">3 &middot; Threshold Trade-offs</div>
+      <aside class="callout-label">
+        Precision and recall always trade off: raising the threshold reduces false alarms but misses more positives.
+        The formulas above show why: both share the TP numerator but divide by different totals.
+      </aside>
+      <div class="two-col">
+        <div class="cl-chart-col">
+          <div class="panel-title">Metrics vs. Threshold</div>
+          <div id="cl-metrics-chart"></div>
+        </div>
+        <div class="cl-chart-col">
+          <div class="panel-title">Precision-Recall Curve</div>
+          <div id="cl-pr-chart"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flowchart -->
+    <div class="panel">
+      <div class="panel-title">4 &middot; All Quantities</div>
+      <svg id="cl-flow-svg" viewBox="0 0 700 212" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#888"/>
+          </marker>
+          <marker id="arr-miss" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#d62728"/>
+          </marker>
+        </defs>
+
+        <!-- Total left -->
+        <rect x="10" y="80" width="70" height="36" rx="5" class="cl-flow-node cl-flow-total"/>
+        <text x="45" y="95" class="cl-flow-label">Total</text>
+        <text x="45" y="110" class="cl-flow-count" id="fl-total">—</text>
+
+        <!-- P -->
+        <rect x="120" y="44" width="70" height="36" rx="5" class="cl-flow-node cl-flow-pos"/>
+        <text x="155" y="59" class="cl-flow-label">P</text>
+        <text x="155" y="74" class="cl-flow-count" id="fl-p">—</text>
+
+        <!-- N -->
+        <rect x="120" y="116" width="70" height="36" rx="5" class="cl-flow-node cl-flow-neg"/>
+        <text x="155" y="131" class="cl-flow-label">N</text>
+        <text x="155" y="146" class="cl-flow-count" id="fl-n">—</text>
+
+        <!-- TP -->
+        <rect x="300" y="20" width="70" height="36" rx="5" class="cl-flow-node cl-flow-pos"/>
+        <text x="335" y="35" class="cl-flow-label">TP</text>
+        <text x="335" y="50" class="cl-flow-count" id="fl-tp">—</text>
+
+        <!-- FN -->
+        <rect x="300" y="68" width="70" height="36" rx="5" class="cl-flow-node cl-flow-miss-pos"/>
+        <text x="335" y="83" class="cl-flow-label">FN</text>
+        <text x="335" y="98" class="cl-flow-count" id="fl-fn">—</text>
+
+        <!-- FP -->
+        <rect x="300" y="116" width="70" height="36" rx="5" class="cl-flow-node cl-flow-miss-neg"/>
+        <text x="335" y="131" class="cl-flow-label">FP</text>
+        <text x="335" y="146" class="cl-flow-count" id="fl-fp">—</text>
+
+        <!-- TN -->
+        <rect x="300" y="164" width="70" height="36" rx="5" class="cl-flow-node cl-flow-neg"/>
+        <text x="335" y="179" class="cl-flow-label">TN</text>
+        <text x="335" y="194" class="cl-flow-count" id="fl-tn">—</text>
+
+        <!-- P' -->
+        <rect x="480" y="44" width="70" height="36" rx="5" class="cl-flow-node cl-flow-pp"/>
+        <text x="515" y="59" class="cl-flow-label">P'</text>
+        <text x="515" y="74" class="cl-flow-count" id="fl-pp">—</text>
+
+        <!-- N' -->
+        <rect x="480" y="116" width="70" height="36" rx="5" class="cl-flow-node cl-flow-np"/>
+        <text x="515" y="131" class="cl-flow-label">N'</text>
+        <text x="515" y="146" class="cl-flow-count" id="fl-np">—</text>
+
+        <!-- Total right -->
+        <rect x="610" y="80" width="70" height="36" rx="5" class="cl-flow-node cl-flow-total"/>
+        <text x="645" y="95" class="cl-flow-label">Total</text>
+        <text x="645" y="110" class="cl-flow-count" id="fl-total2">—</text>
+
+        <!-- Arrows: Total → P, N -->
+        <line x1="80" y1="98" x2="118" y2="72" class="cl-flow-arrow" marker-end="url(#arr)"/>
+        <line x1="80" y1="98" x2="118" y2="126" class="cl-flow-arrow" marker-end="url(#arr)"/>
+
+        <!-- Arrows: P → TP (correct), P → FN (miss) -->
+        <line x1="190" y1="62" x2="298" y2="38" class="cl-flow-arrow" marker-end="url(#arr)"/>
+        <line x1="190" y1="62" x2="298" y2="86" class="cl-flow-arrow cl-flow-arrow-miss" marker-end="url(#arr-miss)"/>
+
+        <!-- Arrows: N → FP (miss), N → TN (correct) -->
+        <line x1="190" y1="134" x2="298" y2="134" class="cl-flow-arrow cl-flow-arrow-miss" marker-end="url(#arr-miss)"/>
+        <line x1="190" y1="134" x2="298" y2="182" class="cl-flow-arrow" marker-end="url(#arr)"/>
+
+        <!-- Arrows: TP → P', FP → P' -->
+        <line x1="370" y1="38" x2="478" y2="60" class="cl-flow-arrow" marker-end="url(#arr)"/>
+        <line x1="370" y1="134" x2="478" y2="72" class="cl-flow-arrow cl-flow-arrow-miss" marker-end="url(#arr-miss)"/>
+
+        <!-- Arrows: FN → N', TN → N' -->
+        <line x1="370" y1="86" x2="478" y2="122" class="cl-flow-arrow cl-flow-arrow-miss" marker-end="url(#arr-miss)"/>
+        <line x1="370" y1="182" x2="478" y2="138" class="cl-flow-arrow" marker-end="url(#arr)"/>
+
+        <!-- Arrows: P' → Total right, N' → Total right -->
+        <line x1="550" y1="62" x2="608" y2="90" class="cl-flow-arrow" marker-end="url(#arr)"/>
+        <line x1="550" y1="134" x2="608" y2="108" class="cl-flow-arrow" marker-end="url(#arr)"/>
+      </svg>
+
+      <!-- Quantity legend -->
+      <div class="cl-flow-legend">
+        <span><strong>P</strong> = ground-truth positives (■)</span>
+        <span><strong>N</strong> = ground-truth negatives (○)</span>
+        <span><strong>TP</strong> = true positives</span>
+        <span><strong>FP</strong> = false positives (○ called ■)</span>
+        <span><strong>FN</strong> = false negatives (■ called ○)</span>
+        <span><strong>TN</strong> = true negatives</span>
+        <span><strong>P'</strong> = predicted positives</span>
+        <span><strong>N'</strong> = predicted negatives</span>
+      </div>
+    </div><!-- end cl-flow-wrap -->
+
+  </div><!-- end cl-advanced -->
+
+</section>

@@ -1,0 +1,317 @@
+/* ── Species legend (rendered from /scatter colors) ─────────────────────── */
+
+.dt-species-legend {
+  display: flex;
+  gap: 1.2rem;
+  align-items: center;
+  margin-bottom: 0.8rem;
+  font-size: 0.86rem;
+  color: #333;
+}
+
+.dt-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.dt-legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dt-controls {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+}
+
+.dt-controls label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  user-select: none;
+}
+
+.dt-loading {
+  font-size: 0.9rem;
+  color: #888;
+  padding: 0.4rem 0;
+}
+
+/* Tree + meta side by side */
+.dt-tree-section {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.dt-tree-wrap {
+  flex: 0 0 calc(50% - 0.75rem);
+  min-width: 0;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  border: 1px solid #eee;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.dt-tree-wrap div {
+  width: 100%;
+  height: 100%;
+}
+
+.dt-rf-curve-wrap {
+  overflow: hidden;
+  flex: 0 0 calc(50% - 0.75rem);
+  min-width: 0;
+}
+
+/* ── Comparison columns (Panel 2 right side) ─────────────────────────────── */
+
+.dt-compare-cols {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  align-content: start;
+}
+
+.dt-compare-col {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.dt-compare-col-head {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #444;
+  margin-bottom: 0.35rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid #eee;
+}
+
+.dt-report-tbl--compact th,
+.dt-report-tbl--compact td {
+  padding: 0.14rem 0.32rem;
+}
+
+.dt-tree-meta {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.dt-imp-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #555;
+  margin: 0.4rem 0 0.1rem;
+}
+
+.dt-acc {
+  font-size: 0.85rem;
+  color: #555;
+  min-height: 1.3em;
+}
+
+/* ── EDA charts (Panel 0) ────────────────────────────────────────────────── */
+
+.dt-eda-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+}
+
+.dt-eda-chart-wrap {
+  overflow: hidden;
+  min-width: 0;
+  position: relative;
+}
+
+.dt-simpson-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  background: rgba(255,255,255,0.9);
+  border: 1.5px solid #ccc;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  cursor: pointer;
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  transition: border-color 0.15s, background 0.15s;
+}
+.dt-simpson-btn:hover { border-color: #FFD900; background: #fffde7; }
+.dt-simpson-btn.active { border-color: #e6a800; background: rgba(255,217,0,0.18); box-shadow: 0 0 0 2px rgba(255,217,0,0.35); }
+
+/* ── Decision boundary panel (Panel 3) ──────────────────────────────────── */
+
+.dt-bounds-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.6rem 0 0.5rem;
+}
+
+.dt-bounds-pair-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+}
+
+.dt-bounds-pair-label select {
+  font-size: 0.88rem;
+  padding: 0.2rem 0.45rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.dt-bounds-images {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 0.25rem;
+}
+
+.dt-bounds-img-col {
+  min-width: 0;
+}
+
+.dt-bounds-img-head {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #444;
+  margin-bottom: 0.35rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid #eee;
+}
+
+.dt-bounds-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid #eee;
+  border-radius: 4px;
+}
+
+.dt-bounds-plot {
+  width: 100%;
+  border: 1px solid #eee;
+  border-radius: 4px;
+}
+
+/* ── Classification report table ────────────────────────────────────────── */
+
+.dt-report-tbl {
+  width: auto;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  margin-top: 0.2rem;
+}
+
+.dt-report-tbl th,
+.dt-report-tbl td {
+  padding: 0.18rem 0.55rem;
+  text-align: right;
+  border-bottom: 1px solid #eee;
+  white-space: nowrap;
+}
+
+.dt-report-tbl th:first-child,
+.dt-report-tbl td:first-child {
+  text-align: left;
+}
+
+.dt-report-tbl th {
+  color: #888;
+  font-weight: 600;
+  border-bottom: 1px solid #ccc;
+}
+
+/* ── Confusion matrix (Panel 1) ─────────────────────────────────────────── */
+
+.dt-cm-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin-top: 0.2rem;
+}
+
+.dt-cm-col {
+  overflow: hidden;
+}
+
+.dt-cm-subtitle {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #666;
+  margin-bottom: 0.25rem;
+}
+
+.dt-cm-tbl {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  width: auto;
+}
+
+.dt-cm-tbl th,
+.dt-cm-tbl td {
+  padding: 0.35rem 0.55rem;
+  text-align: center;
+}
+
+.dt-cm-tbl thead th {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #555;
+  border-bottom: 1px solid #ddd;
+}
+
+.dt-cm-tbl tbody th {
+  text-align: right;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding-right: 0.6rem;
+  white-space: nowrap;
+}
+
+.dt-cm-tbl td {
+  font-weight: 600;
+  min-width: 2.4rem;
+  border-radius: 2px;
+}
+
+/* ── SVG tree node tooltip ───────────────────────────────────────────────── */
+
+.dt-node-tooltip {
+  position: fixed;
+  display: none;
+  background: rgba(30,30,30,0.88);
+  color: #fff;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  padding: 0.35rem 0.6rem;
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 200;
+  white-space: nowrap;
+}

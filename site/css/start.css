@@ -1,0 +1,157 @@
+/* ── Start page layout ───────────────────────────────────────────────────── */
+
+#demo-start.active {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 4rem); /* matches #content padding: 2rem top + bottom */
+}
+
+#start-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  max-width: min(1400px, 100%);
+}
+
+.start-header {
+  margin-bottom: 2rem;
+  position: relative;
+}
+
+.start-header h1 {
+  font-size: clamp(1.5rem, 2.2vw, 2.5rem);
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.start-header p {
+  font-size: clamp(0.95rem, 1.1vw, 1.2rem);
+  color: #555;
+}
+
+/* ── Groups ──────────────────────────────────────────────────────────────── */
+
+.start-groups { flex: 1; }
+
+.start-group { margin-bottom: 1.75rem; }
+
+.start-group-heading {
+  font-size: clamp(0.9rem, 0.95vw, 1.1rem);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-bottom: 0.6rem;
+}
+
+.start-group-heading--regression,
+.start-group-heading--classification,
+.start-group-heading--unsupervised,
+.start-group-heading--games          { color: #00662c; }
+
+/* ── Cards ───────────────────────────────────────────────────────────────── */
+
+.start-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(220px, 18vw, 320px), 1fr));
+  gap: 0.75rem;
+}
+
+.start-card {
+  display: flex;
+  align-items: stretch;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-left: 3px solid;
+  border-radius: 0 6px 6px 0;
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.12s, box-shadow 0.12s;
+  overflow: hidden;
+}
+
+.start-card:hover {
+  background: #f8f8f8;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.start-card--regression,
+.start-card--classification,
+.start-card--unsupervised,
+.start-card--games          { border-left-color: #49080e; }
+
+.start-card-thumb {
+  flex: 0 0 auto;
+  width: 65px;
+  height: 65px;
+  object-fit: cover;
+  display: block;
+  align-self: center;
+  margin: 0.5rem 0 0.5rem 0.5rem;
+  border-radius: 4px;
+  background: #f0f0f0;
+}
+
+.start-card-body {
+  padding: clamp(0.6rem, 0.8vw, 1rem) clamp(0.75rem, 1vw, 1.1rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.start-card-name {
+  font-size: clamp(0.85rem, 0.95vw, 1.05rem);
+  font-weight: 600;
+  margin-bottom: 0.2rem;
+  color: #49080e;
+}
+
+.start-card-desc {
+  font-size: clamp(0.75rem, 0.8vw, 0.92rem);
+  color: #666;
+  line-height: 1.4;
+}
+
+/* ── Footer ──────────────────────────────────────────────────────────────── */
+
+.start-footer {
+  margin-top: 2rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e5e5e5;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.8rem;
+  color: #888;
+}
+
+.start-greeting { color: #222222; }
+
+.start-footer-right {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.start-impressum {
+  color: #aaa;
+  text-decoration: none;
+  font-size: 0.8rem;
+}
+
+.start-impressum:hover { color: #555; }
+
+/* ── About icon ──────────────────────────────────────────────────────────── */
+
+.start-about-link {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 1.5rem;
+  color: #00662c;
+  text-decoration: none;
+  line-height: 1;
+  padding: 0.2rem 0.3rem;
+  transition: color 0.12s;
+}
+
+.start-about-link:hover { color: #004d21; }
