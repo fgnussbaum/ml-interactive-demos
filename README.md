@@ -66,6 +66,8 @@ python -m http.server 8004
 
 Then open [http://localhost:8004](http://localhost:8004).
 
+On Windows you can skip the commands and just double-click `start_interactivedemos_server.bat` in the repo root: It serves `site/` and opens the browser (Python 3 on PATH is the only requirement; no venv needed).
+
 If edits to CSS/JS don't show up, force a fresh fetch: in Chrome/Edge DevTools, right-click the reload button and choose "Empty cache and hard reload".
 
 ### Deploying
