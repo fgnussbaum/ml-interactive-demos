@@ -1,4 +1,4 @@
-"""Generate site/data/decision_tree.json for the decision-tree demo.
+"""Generate site/data/tree_models.json for the tree-models demo.
 
 The demo's inputs are fully finite (depth 1..5, 6 feature pairs, fixed penguins),
 so everything is precomputed offline with the exact backend sklearn code:
@@ -30,7 +30,7 @@ from compute.decision_tree import (
     _X_all, _X_train, _y_train, scatter, train, train_rf, TrainRequest,
 )
 
-OUT = Path(__file__).parent.parent / "site" / "data" / "decision_tree.json"
+OUT = Path(__file__).parent.parent / "site" / "data" / "tree_models.json"
 
 PAIRS = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
 MAX_DEPTH = 5

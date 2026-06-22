@@ -11,6 +11,7 @@
   flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
+  min-height: 200px;
 }
 
 .shap-scatter-cell > div {
@@ -118,6 +119,7 @@
 
 .shap-house-table td:first-child {
   text-align: left;
+  white-space: normal;
 }
 
 .shap-house-row:last-child td {
@@ -206,6 +208,7 @@
 .shap-waterfall-wrap {
   position: relative;
   overflow: hidden;
+  min-height: 220px;
 }
 
 /* pinned icon toggle for the coalition table panel, top-right of the waterfall */
@@ -322,6 +325,7 @@
   flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
+  min-height: 340px;
 }
 
 .shap-summary-half > div {

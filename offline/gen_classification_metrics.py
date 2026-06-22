@@ -1,4 +1,4 @@
-"""Generate site/data/classification.json: the three fixed probability datasets.
+"""Generate site/data/classification_metrics.json: the three fixed probability datasets.
 
 Reuses the exact generators and seeds from compute.classification, so the
 committed data is identical to what the old API served. These are tuned presets
@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).parent))  # offline/, to import compute
 
 from compute.classification import _DATASETS
 
-OUT = Path(__file__).parent.parent / "site" / "data" / "classification.json"
+OUT = Path(__file__).parent.parent / "site" / "data" / "classification_metrics.json"
 
 
 def main() -> None:

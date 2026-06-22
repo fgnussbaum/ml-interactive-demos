@@ -57,23 +57,29 @@
 
     <div class="nn-workspace">
 
-      <!-- Left: architecture + network diagram + training controls -->
-      <div class="nn-left">
-        <div class="nn-arch-controls">
-          <label class="nn-inline-label">
-            Activation:
-            <select id="nn-activation-select">
-              <option value="relu" selected>ReLU</option>
-              <option value="tanh">tanh</option>
-              <option value="sigmoid">sigmoid</option>
-              <option value="linear">linear</option>
-            </select>
-          </label>
-        </div>
+      <div class="nn-arch-controls">
+        <label class="nn-inline-label">
+          Activation:
+          <select id="nn-activation-select">
+            <option value="relu" selected>ReLU</option>
+            <option value="tanh">tanh</option>
+            <option value="sigmoid">sigmoid</option>
+            <option value="linear">linear</option>
+          </select>
+        </label>
+      </div>
 
-        <!-- Network diagram: entirely built by JS -->
+      <!-- Network diagram + decision boundary side by side -->
+      <div class="nn-diagram-row">
         <div id="nn-network-diagram" class="nn-network-diagram"></div>
+        <div class="nn-boundary-wrap">
+          <div class="panel-title">Decision boundary</div>
+          <canvas id="nn-boundary-canvas" width="300" height="300"></canvas>
+        </div>
+      </div>
 
+      <!-- Training controls + loss chart -->
+      <div class="nn-train-row">
         <div class="nn-train-controls">
           <label class="nn-inline-label">
             Learning rate:&nbsp;<strong id="nn-lr-val">0.03</strong>
@@ -93,24 +99,18 @@
             <span>Test:&nbsp;<strong id="nn-test-loss-val">—</strong></span>
           </div>
         </div>
-      </div>
-
-      <!-- Right: decision boundary + loss chart -->
-      <div class="nn-right">
-        <div class="nn-boundary-wrap">
-          <div class="panel-title">Decision boundary</div>
-          <canvas id="nn-boundary-canvas" width="300" height="300"></canvas>
-        </div>
         <div class="nn-loss-wrap">
           <div id="nn-loss-chart"></div>
         </div>
       </div>
 
     </div>
+  <aside class="callout-label">
+    Each hidden neuron learns a simple cut through the input space, compare the <a href="#logistic_regression" data-demo="logistic_regression">Logistic Regression</a> demo. The output neuron combines them. Watch the squares that visualize neuron decision boundaries as training runs. Then try switching to <strong>linear</strong> activation.
+  </aside>
+
+
   </div>
 
-  <aside class="callout-label">
-    Each hidden neuron learns a simple cut through the input space. The output neuron combines them. Watch the squares as training runs - then try switching to <strong>linear</strong> activation.
-  </aside>
 
 </section>

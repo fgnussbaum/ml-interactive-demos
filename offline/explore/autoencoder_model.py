@@ -15,7 +15,7 @@ Architecture (28×28 grayscale input):
   Decoder: Linear(bn→ch2×7×7) → tanh → reshape → ConvT(ch2→ch1, 4×4, s=2) → tanh
            → ConvT(ch1→1, 4×4, s=2) → sigmoid
 
-Run:  .venv/Scripts/python scripts/autoencoder_model.py   (runs a self-test)
+Run:  .venv/Scripts/python offline/explore/autoencoder_model.py   (runs a self-test)
 """
 from __future__ import annotations
 

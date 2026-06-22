@@ -1,0 +1,321 @@
+/* Autoencoder demo */
+
+#demo-autoencoder .ae-sub {
+  margin: 0.2rem 0 0.8rem;
+  color: #555;
+  font-size: clamp(0.8rem, 0.9vw, 0.95rem);
+}
+
+/* ── Panel 1: data strip ── */
+
+.ae-img-strip {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: clamp(0.3rem, 0.6vw, 0.7rem);
+}
+
+.ae-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.ae-thumb {
+  width: 100%;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+  border: 1px solid #e6e6e6;
+  border-radius: 3px;
+}
+
+.ae-cap {
+  font-size: clamp(0.6rem, 0.75vw, 0.78rem);
+  color: #444;
+  text-align: center;
+  line-height: 1.1;
+}
+
+/* ── controls ── */
+
+.ae-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(0.8rem, 1.5vw, 1.6rem);
+  align-items: center;
+}
+
+.ae-ctrl-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ae-ctrl-label {
+  font-weight: 600;
+  font-size: clamp(0.8rem, 0.9vw, 0.95rem);
+}
+
+.ae-btn-row {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+.ae-btn-row button {
+  min-width: 2.4rem;
+  padding: 0.3rem 0.6rem;
+}
+
+/* ── stat strip ── */
+
+.ae-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(1.5rem, 3vw, 3rem);
+  margin: 0.9rem 0;
+}
+
+.ae-stat {
+  display: flex;
+  flex-direction: column;
+}
+
+.ae-stat-val {
+  font-size: clamp(1.2rem, 1.6vw, 1.6rem);
+  font-weight: 700;
+  color: #00662c;
+  line-height: 1.1;
+}
+
+.ae-stat-lbl {
+  font-size: clamp(0.7rem, 0.8vw, 0.82rem);
+  color: #666;
+}
+
+/* ── Panel 2 two-column layout: architecture left, results right ── */
+
+.ae-main {
+  display: grid;
+  grid-template-columns: clamp(240px, 26vw, 360px) 1fr;
+  gap: clamp(1rem, 2vw, 2rem);
+  align-items: start;
+  margin-bottom: 1.4rem;
+}
+
+.ae-arch-col,
+.ae-results-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.ae-col-head {
+  font-size: clamp(0.78rem, 0.9vw, 0.92rem);
+  font-weight: 600;
+  color: #444;
+}
+
+.ae-arch-plot {
+  width: 100%;
+  overflow: hidden;
+}
+
+.ae-arch-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ── error colorbar ── */
+
+.ae-colorbar {
+  margin-top: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ae-colorbar-cap {
+  font-size: clamp(0.68rem, 0.78vw, 0.8rem);
+  color: #666;
+}
+
+.ae-colorbar-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: clamp(0.65rem, 0.75vw, 0.78rem);
+  color: #555;
+}
+
+.ae-colorbar-grad {
+  flex: 1;
+  height: 0.7rem;
+  border-radius: 3px;
+  border: 1px solid #ddd;
+  background: linear-gradient(to right, #ffffff, #fdae61 50%, #a50026);
+}
+
+/* ── reconstruction grid ── */
+
+.ae-img-grid {
+  display: grid;
+  gap: clamp(0.25rem, 0.5vw, 0.55rem);
+  align-items: center;
+  margin-bottom: 1.4rem;
+}
+
+.ae-grid-img {
+  width: 100%;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+  border: 1px solid #e6e6e6;
+  border-radius: 3px;
+}
+
+.ae-grid-colhead {
+  font-size: clamp(0.55rem, 0.7vw, 0.72rem);
+  color: #555;
+  text-align: center;
+  line-height: 1.05;
+}
+
+.ae-grid-rowlabel {
+  font-size: clamp(0.7rem, 0.8vw, 0.85rem);
+  font-weight: 600;
+  color: #444;
+  text-align: right;
+  padding-right: 0.5rem;
+  white-space: nowrap;
+}
+
+.ae-rowlabel-accent {
+  color: #00662c;
+}
+
+/* ── latent panel: first-2-features left, t-SNE right ── */
+
+.ae-latent-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1rem, 2vw, 2rem);
+  align-items: start;
+  margin-top: 0.4rem;
+}
+
+.ae-latent-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ae-latent-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1.1rem;
+  margin-top: 0.8rem;
+}
+
+.ae-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: clamp(0.72rem, 0.82vw, 0.85rem);
+  color: #444;
+}
+
+.ae-legend-swatch {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 2px;
+  flex: 0 0 auto;
+}
+
+/* ── reveal ── */
+
+.ae-reveal-row {
+  display: flex;
+  justify-content: center;
+  margin: 0.5rem 0 1rem;
+}
+
+.ae-reveal-row--inline {
+  justify-content: flex-start;
+  margin: 0.4rem 0 0;
+}
+
+/* ── anomaly: histogram left, stacked error grids right (mirrors Panel 2) ── */
+
+.ae-anom-main {
+  display: grid;
+  grid-template-columns: clamp(260px, 30vw, 420px) 1fr;
+  gap: clamp(1rem, 2vw, 2rem);
+  align-items: start;
+  margin-top: 0.4rem;
+}
+
+.ae-anom-hist-col,
+.ae-anom-grids-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.ae-anom-grids-col {
+  gap: 1rem;
+}
+
+.ae-anom-grid-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+/* ── anomaly grid ── */
+
+.ae-anom-grid {
+  display: grid;
+  gap: clamp(0.25rem, 0.5vw, 0.55rem);
+  align-items: center;
+}
+
+.ae-mse-cap {
+  display: block;
+  font-size: clamp(0.55rem, 0.7vw, 0.72rem);
+  color: #777;
+  text-align: center;
+}
+
+.ae-mse-cap-accent {
+  color: #cc0000;
+  font-weight: 600;
+}
+
+/* ── anomaly threshold slider ── */
+
+.ae-threshold-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0.3rem 0 0.5rem;
+}
+
+.ae-threshold-label {
+  font-size: clamp(0.75rem, 0.85vw, 0.88rem);
+  color: #444;
+}
+
+.ae-threshold-label span {
+  font-weight: 700;
+  color: #00662c;
+}
+
+#ae-threshold-slider {
+  width: 100%;
+  cursor: pointer;
+}

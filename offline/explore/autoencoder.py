@@ -11,7 +11,7 @@ Two architectures:
 
 Trained models are cached in scripts/models/ and reused on subsequent runs.
 
-Run:  .venv/Scripts/python scripts/autoencoder.py
+Run:  .venv/Scripts/python offline/explore/autoencoder.py
 """
 from __future__ import annotations
 
@@ -57,9 +57,9 @@ ANOMALY_CLASS: int     = 8                  # fixed: Bag class (82% recall, best
 
 FASHION_SAMPLES = 3_000
 
-_ROOT  = Path(__file__).parent.parent
-PLOTS  = _ROOT / "scripts/plots/autoencoder/"
-MODELS = _ROOT / "scripts/models/"
+_ROOT  = Path(__file__).resolve().parent.parent
+PLOTS  = _ROOT / "plots" / "autoencoder"
+MODELS = _ROOT / "explore" / "models"
 PLOTS.mkdir(parents=True, exist_ok=True)
 MODELS.mkdir(parents=True, exist_ok=True)
 

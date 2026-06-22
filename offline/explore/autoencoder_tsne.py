@@ -8,7 +8,7 @@ COMPRESSION mode to populate the cache), then produces a 2×N comparison panel:
   - t-SNE of bottleneck=8 latent
   - t-SNE of raw pixels (baseline, no autoencoder)
 
-Run:  .venv/Scripts/python scripts/autoencoder_tsne.py
+Run:  .venv/Scripts/python offline/explore/autoencoder_tsne.py
 """
 from __future__ import annotations
 

@@ -1,0 +1,306 @@
+/* ── Dataset selector ─────────────────────────────────────────────── */
+.lr-dataset-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
+}
+
+.lr-ds-label {
+  font-weight: 600;
+  color: #444;
+}
+
+.lr-ds-btns {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.lr-ds-btn {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid #ccc;
+  background: #fff;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+
+.lr-ds-btn--active {
+  border-color: #00662c;
+  background: #f4faf7;
+  color: #00662c;
+  font-weight: 600;
+}
+
+.lr-acc-badge {
+  margin-left: auto;
+  font-size: 0.9rem;
+  color: #444;
+}
+
+.lr-acc-badge strong {
+  color: #00662c;
+}
+
+/* ── Panel 1 sharpness slider ─────────────────────────────────────── */
+.lr-beta-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  margin: 0.7rem 0 0.2rem;
+  font-size: 0.9rem;
+  color: #444;
+}
+
+.lr-beta-cap { font-weight: 600; color: #444; }
+
+.lr-beta-end {
+  font-size: 0.82rem;
+  color: #666;
+}
+
+#lr-beta {
+  flex: 1;
+  min-width: 160px;
+  max-width: 320px;
+  accent-color: #00662c;
+  cursor: pointer;
+}
+
+/* ── Canvas + field legend ────────────────────────────────────────── */
+.lr-canvas-wrap {
+  overflow: hidden;
+}
+
+.lr-canvas-wrap canvas {
+  display: block;
+  width: 320px;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  cursor: crosshair;
+}
+
+#lr-hook-canvas {
+  cursor: default;
+}
+
+.lr-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+  font-size: 0.78rem;
+  color: #666;
+  max-width: 320px;
+}
+
+.lr-legend-grad {
+  flex: 1;
+  height: 12px;
+  border-radius: 3px;
+  /* blue → white → orange, matching the field colours */
+  background: linear-gradient(to right, #1f77b4, #f4f4f4, #ff7f0e);
+  border: 1px solid #ddd;
+}
+
+/* ── Panel 1 hook layout ──────────────────────────────────────────── */
+.lr-hook-row {
+  display: flex;
+  gap: 1.4rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-top: 0.6rem;
+}
+
+.lr-curve-wrap {
+  flex: 1;
+  min-width: 260px;
+  overflow: hidden;            /* cap on the wrapper, never on the Plotly target */
+}
+
+#lr-curve-chart {
+  width: 100%;
+  min-height: 300px;
+}
+
+.lr-legend-note {
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: #888;
+  max-width: 320px;
+}
+
+.lr-dot-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.8rem;
+  font-size: 0.85rem;
+  color: #444;
+}
+
+.lr-dot-legend--row {
+  flex-direction: row;
+  gap: 1.2rem;
+}
+
+.lr-dot-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+/* ── Panel 2: three-column grid (scatter · neuron · loss) ─────────── */
+.lr-fix-grid {
+  display: grid;
+  /* scatter column sized to its 320px canvas (no trailing gap); the loss curve and
+     neuron diagram share the rest evenly. Stacks to one column when too narrow. */
+  grid-template-columns: 320px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.2rem;
+  align-items: center;
+  margin-top: 0.6rem;
+}
+
+@media (max-width: 880px) {
+  .lr-fix-grid { grid-template-columns: 1fr; }
+}
+
+.lr-neuron-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+#lr-neuron {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+}
+
+/* Neuron diagram primitives */
+.lr-wire {
+  stroke: #999;
+  stroke-width: 1.6;
+}
+
+.lr-wire-bias {
+  stroke: #00662c;
+}
+
+.lr-node {
+  fill: #fff;
+  stroke-width: 2;
+}
+
+.lr-node-in   { stroke: #1f77b4; }
+.lr-node-sum  { stroke: #333; }
+.lr-node-bias { stroke: #00662c; }
+.lr-node-sig  { stroke: #222; }
+
+.lr-node-sym {
+  text-anchor: middle;
+  font-size: 18px;
+  fill: #222;
+}
+
+.lr-sum-sym  { font-size: 24px; font-weight: 700; }
+.lr-bias-sym { fill: #00662c; font-weight: 700; font-size: 15px; }
+
+.lr-node-val {
+  text-anchor: middle;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lr-val-in  { fill: #1f77b4; }
+.lr-val-out { fill: #00662c; font-size: 16px; }
+
+.lr-wlabel,
+.lr-bias-label {
+  text-anchor: middle;
+  font-size: 12px;
+  fill: #777;
+}
+
+.lr-bias-label { text-anchor: start; fill: #00662c; }
+
+.lr-zlabel,
+.lr-siglabel {
+  text-anchor: middle;
+  font-size: 14px;
+  font-weight: 700;
+  fill: #222;
+}
+
+.lr-siglabel { fill: #222; }
+
+.lr-out-sym {
+  text-anchor: middle;
+  font-size: 20px;
+  font-weight: 700;
+  fill: #00662c;
+}
+
+.lr-sig-icon {
+  fill: none;
+  stroke: #222;
+  stroke-width: 1.8;
+}
+
+.lr-hint {
+  fill: #999;
+  font-size: 10px;
+}
+
+/* ── Cross-entropy column (inside Panel 2) ────────────────────────── */
+.lr-ce-col {
+  overflow: hidden;            /* cap on the wrapper, never on the Plotly target */
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.lr-ce-formula {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #333;
+  text-align: center;
+  min-height: 1.2rem;
+}
+
+.lr-ce-term {
+  padding: 0 0.12rem;
+  transition: color 0.15s, opacity 0.15s;
+}
+
+.lr-ce-term--active { color: #1f77b4; }   /* matches the active cross-entropy curve */
+.lr-ce-term--muted  { opacity: 0.3; }
+
+.lr-ce-sub {
+  font-size: 0.8rem;
+  color: #666;
+  text-align: center;
+  min-height: 1.1rem;
+}
+
+#lr-ce-chart {
+  width: 100%;
+  min-height: 300px;
+}
+
+/* ── Panel 4: bridge ──────────────────────────────────────────────── */
+.lr-bridge-text {
+  line-height: 1.55;
+  color: #333;
+  margin: 0.4rem 0 0;
+}
+
+.lr-bridge-text a {
+  color: #00662c;
+  font-weight: 600;
+}

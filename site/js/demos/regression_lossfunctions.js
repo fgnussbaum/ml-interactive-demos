@@ -307,7 +307,7 @@
   state.points = SEED_POINTS.map(p => [...p]);
   refitAndDraw();
 
-  registerDemo('regression', {
+  registerDemo('regression_lossfunctions', {
     bootstrap() {
       renderLossPlot();
     },

@@ -208,7 +208,7 @@
 
   // ── Data ──────────────────────────────────────────────────────────────────
   async function fetchAndRender() {
-    if (!COMMITTED) COMMITTED = await getJSON('data/overfitting.json');
+    if (!COMMITTED) COMMITTED = await getJSON('data/under_overfitting.json');
     state.data = computeGenerate(state.scenario, state.splitPct);
     syncToggleUI();
     renderAll();
@@ -475,5 +475,5 @@
     }
   }
 
-  registerDemo('overfitting', { bootstrap });
+  registerDemo('under_overfitting', { bootstrap });
 })();

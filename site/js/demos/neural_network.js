@@ -412,7 +412,7 @@
       right = cols[cols.length - 1].getBoundingClientRect().left - cr.left;
     }
     let width = right - left;
-    if (width < 100) { left -= (100 - width) / 2; width = 100; }  // keep a usable minimum, centered
+    if (width < 150) { left -= (150 - width) / 2; width = 150; }  // keep a usable minimum, centered
     bracket.style.left  = `${left}px`;
     bracket.style.width = `${width}px`;
   }
@@ -693,7 +693,7 @@
     const ep = state.trainLosses.map((_, i) => i);
     const traces = [
       { x: ep, y: state.trainLosses, mode: 'lines', name: 'Train', line: { color: '#3a7fc1', width: 2 } },
-      { x: ep, y: state.testLosses,  mode: 'lines', name: 'Test',  line: { color: '#e07b39', width: 2, dash: 'dash' } },
+      { x: ep, y: state.testLosses,  mode: 'lines', name: 'Test',  line: { color: '#e07b39', width: 2 } },
     ];
     const layout = {
       margin: { l: 48, r: 12, t: 16, b: 40 },

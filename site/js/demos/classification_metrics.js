@@ -470,7 +470,7 @@
   // ── Dataset loading ──────────────────────────────────────────────────────
   let _allData = null;  // committed datasets, fetched once then cached
   async function loadDataset(name) {
-    if (!_allData) _allData = await getJSON('data/classification.json');
+    if (!_allData) _allData = await getJSON('data/classification_metrics.json');
     const data = _allData[name];
     state.probs  = data.probs;
     state.labels = data.labels;
@@ -515,7 +515,7 @@
     resizeCanvas();
     if (!_booted) {
       _booted = true;
-      const section = document.getElementById('demo-classification');
+      const section = document.getElementById('demo-classification_metrics');
       attachTooltips(section);
       document.getElementById('cl-dataset').addEventListener('change', e => {
         loadDataset(e.target.value);
@@ -542,10 +542,10 @@
   }
 
   window.addEventListener('resize', () => {
-    if (!document.getElementById('demo-classification').classList.contains('active')) return;
+    if (!document.getElementById('demo-classification_metrics').classList.contains('active')) return;
     resizeCanvas();
     draw();
   });
 
-  registerDemo('classification', { bootstrap });
+  registerDemo('classification_metrics', { bootstrap });
 })();

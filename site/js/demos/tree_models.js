@@ -216,7 +216,7 @@
 
   // ── Data (committed; computed offline by tools/gen_decision_tree.py) ────────
   async function fetchScatter() {
-    if (!DATA) DATA = await getJSON('data/decision_tree.json');
+    if (!DATA) DATA = await getJSON('data/tree_models.json');
     BOUNDS = DATA.boundaries;
     const s = DATA.scatter;
     state.scatter     = s.scatter;
@@ -577,5 +577,5 @@
     fetchAndRender();
   }
 
-  registerDemo('decision_tree', { bootstrap });
+  registerDemo('tree_models', { bootstrap });
 })();

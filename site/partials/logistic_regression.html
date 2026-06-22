@@ -1,0 +1,164 @@
+<section id="demo-logistic_regression" class="demo-section">
+  <h2>Logistic Regression</h2>
+  <aside class="callout-label">
+    Linear regression predicts any number. A yes/no target needs a probability in (0, 1).
+    One fix - the sigmoid - bridges them, turning the model into a single neuron.
+    Synthetic 2D binary data &nbsp;·&nbsp; 200 points.
+  </aside>
+
+  <!-- Dataset selector -->
+  <div class="lr-dataset-row">
+    <span class="lr-ds-label">Dataset:</span>
+    <div class="lr-ds-btns">
+      <button class="lr-ds-btn lr-ds-btn--active" data-dataset="blobs">Blobs</button>
+      <button class="lr-ds-btn" data-dataset="moons">Moons</button>
+      <button class="lr-ds-btn" data-dataset="circle">Circle</button>
+      <button class="lr-ds-btn" data-dataset="xor">XOR</button>
+    </div>
+    <span class="lr-acc-badge">Train accuracy: <strong id="lr-acc-val">—</strong></span>
+  </div>
+
+  <!-- Panel 1: From Hard Step to Sigmoid (Hook) -->
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-title">1 &middot; From Hard Step to Sigmoid (Probability Score)</span>
+    </div>
+    <aside class="callout-label">
+      A linear fit gives a score <b>z = w&middot;x + b</b>, which sets the boundary <b>z = 0</b>.
+      One open question is what function should turn that score into a class output? Drag the slider from
+      <b>Sigmoid</b> to <b>Step</b> to compare the candidates.
+    </aside>
+    <div class="lr-beta-row">
+      <span class="lr-beta-cap">Sharpness:</span>
+      <span class="lr-beta-end">Sigmoid</span>
+      <input type="range" id="lr-beta" min="0" max="1" step="0.01" value="0">
+      <span class="lr-beta-end">Step</span>
+    </div>
+    <div class="lr-hook-row">
+      <div class="lr-canvas-wrap">
+        <canvas id="lr-hook-canvas" width="320" height="320"></canvas>
+        <div class="lr-legend">
+          <span id="lr-legend-lo">p&#770; = 0</span>
+          <span class="lr-legend-grad"></span>
+          <span id="lr-legend-hi">p&#770; = 1</span>
+        </div>
+        <div class="lr-legend-note">White band = uncertain region (score near 0).</div>
+      </div>
+      <div class="lr-curve-wrap">
+        <div id="lr-curve-chart"></div>
+      </div>
+    </div>
+    <div class="lr-dot-legend lr-dot-legend--row">
+      <span class="lr-dot-legend-item">
+        <svg width="14" height="14" viewBox="-7 -7 14 14"><rect x="-5" y="-5" width="10" height="10" fill="#ff7f0e" stroke="white" stroke-width="1"/></svg>
+        positive class (y = 1)
+      </span>
+      <span class="lr-dot-legend-item">
+        <svg width="14" height="14" viewBox="-7 -7 14 14"><circle cx="0" cy="0" r="5" fill="#1f77b4" stroke="white" stroke-width="1"/></svg>
+        negative class (y = 0)
+      </span>
+    </div>
+    <aside class="callout-label">
+      What to notice: the decision line <b>z = 0</b> never moves - only the steepness around it does.
+      The slope (grey) tightens into a narrow spike, so toward the Step end it is zero almost everywhere.
+      Consequently, gradient descent would have nothing to follow, which is why the trained model and logistic regression in general uses the smooth sigmoid.
+      <br>
+      On the 2D scatter map on the left, you can watch the white uncertainty band. Its size is determined by the smoothness. For the step function, it becomes a "knife-edge".
+    </aside>
+  </div>
+
+  <!-- Panel 2: From score to loss (Exploration + Aha) -->
+  <div class="panel">
+    <span class="panel-title">2 &middot; From Probability Score to Loss</span>
+    <aside class="callout-label">
+      The sigmoid turns the score into a probability <b>p&#770;</b> in (0, 1), with the boundary at p&#770; = 0.5.
+      Hover any point (click to lock): See what its cross-entropy loss value is and how it flows through the neuron to its own p&#770;.
+    </aside>
+    <div class="lr-fix-grid">
+      <div class="lr-canvas-wrap">
+        <canvas id="lr-sig-canvas" width="320" height="320"></canvas>
+        <div class="lr-legend">
+          <span>p&#770; = 0</span>
+          <span class="lr-legend-grad"></span>
+          <span>p&#770; = 1</span>
+        </div>
+      </div>
+
+      <!-- Cross-entropy loss for the selected point (curve picked by its true label) -->
+      <div class="lr-ce-col">
+        <div class="lr-ce-formula" id="lr-ce-formula">
+          Cross-entropy &nbsp;CE = &minus;[&nbsp;<span class="lr-ce-term" id="lr-ce-term1">y&middot;ln&#8202;p&#770;</span>
+          + <span class="lr-ce-term" id="lr-ce-term2">(1&minus;y)&middot;ln(1&minus;p&#770;)</span>&nbsp;]
+        </div>
+        <div class="lr-ce-sub" id="lr-ce-sub">&nbsp;</div>
+        <div id="lr-ce-chart"></div>
+      </div>
+
+      <!-- Live compute-flow neuron -->
+      <div class="lr-neuron-col">
+        <svg id="lr-neuron" viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+          <!-- input hint: the scatter has no axis labels, so name the features here -->
+          <text x="4" y="14" class="lr-hint">x₁, x₂ = the selected point's coordinates</text>
+
+          <!-- wires -->
+          <line x1="69" y1="58" x2="174" y2="92" class="lr-wire"/>
+          <line x1="69" y1="152" x2="174" y2="110" class="lr-wire"/>
+          <line x1="200" y1="162" x2="200" y2="130" class="lr-wire lr-wire-bias"/>
+          <line x1="228" y1="100" x2="270" y2="100" class="lr-wire"/>
+          <line x1="328" y1="100" x2="372" y2="100" class="lr-wire"/>
+
+          <!-- weight labels -->
+          <text x="120" y="62" class="lr-wlabel">w₁=<tspan id="lr-nv-w1">—</tspan></text>
+          <text x="120" y="148" class="lr-wlabel">w₂=<tspan id="lr-nv-w2">—</tspan></text>
+
+          <!-- input nodes -->
+          <circle cx="45" cy="58" r="24" class="lr-node lr-node-in"/>
+          <text x="45" y="63" class="lr-node-sym">x₁</text>
+          <text x="45" y="98" class="lr-node-val lr-val-in" id="lr-nv-x1">—</text>
+
+          <circle cx="45" cy="152" r="24" class="lr-node lr-node-in"/>
+          <text x="45" y="157" class="lr-node-sym">x₂</text>
+          <text x="45" y="192" class="lr-node-val lr-val-in" id="lr-nv-x2">—</text>
+
+          <!-- sum node -->
+          <circle cx="200" cy="100" r="28" class="lr-node lr-node-sum"/>
+          <text x="200" y="108" class="lr-node-sym lr-sum-sym">Σ</text>
+          <text x="200" y="58" class="lr-zlabel">z = <tspan id="lr-nv-z">—</tspan></text>
+
+          <!-- bias node -->
+          <circle cx="200" cy="180" r="17" class="lr-node lr-node-bias"/>
+          <text x="200" y="185" class="lr-node-sym lr-bias-sym">b</text>
+          <text x="221" y="185" class="lr-wlabel lr-bias-label">=<tspan id="lr-nv-b">—</tspan></text>
+
+          <!-- sigmoid node with S-curve icon -->
+          <circle cx="300" cy="100" r="28" class="lr-node lr-node-sig"/>
+          <path id="lr-sig-icon" class="lr-sig-icon" d=""/>
+          <text x="300" y="58" class="lr-siglabel">σ(z)</text>
+
+          <!-- output: probability, then the class it gets thresholded to -->
+          <text x="405" y="93" class="lr-out-sym">p&#770;</text>
+          <text x="405" y="116" class="lr-node-val lr-val-out" id="lr-nv-phat">—</text>
+          <g id="lr-pred-mark"></g>
+          <text x="405" y="178" class="lr-hint" text-anchor="middle">predicted class</text>
+        </svg>
+      </div>
+    </div>
+    <aside class="callout-label">
+      What to notice: hover a blue point, then an orange one - the loss curve mirrors with the true label,
+      and a confident mistake sends cross-entropy toward "infinity". That heavy penalty on confident-and-wrong
+      predictions is why, on <b>XOR</b> and <b>Circle</b>, the loss-optimal straight boundary can sit <em>below 50%</em> accuracy: rather than commit confidently and risk enormous loss, the optimizer keeps
+      p&#770; near 0.5 almost everywhere. Hover points in those datasets to see it.
+    </aside>
+  </div>
+
+  <!-- Panel 3: It's a Neuron (Consolidation) -->
+  <div class="panel lr-bridge-panel">
+    <span class="panel-title">3 &middot; It's a Neuron!</span>
+    <p class="lr-bridge-text">
+      Weighted sum + sigmoid: the logistic regression model above is essentially <b>one neuron</b>: the smallest possible neural network.
+      It draws a single straight boundary, which is why <b>Blobs</b> works but <b>Circle</b> and <b>XOR</b> collapse.
+      You can try the extension to neural networks in the <a href="#neural_network" data-demo="neural_network">Neural Networks</a> demo.
+    </p>
+  </div>
+
+</section>

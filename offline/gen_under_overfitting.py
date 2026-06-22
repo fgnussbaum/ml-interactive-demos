@@ -1,4 +1,4 @@
-"""Generate site/data/overfitting.json: the fixed 100 points per scenario.
+"""Generate site/data/under_overfitting.json: the fixed 100 points per scenario.
 
 The /generate endpoint always drew its 100 points with a seed that depends only
 on the scenario (not the split), so they are committed here in sampled order.
@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).parent))  # offline/, to import compute
 
 from compute.overfitting import _SCENARIOS, _sample_split
 
-OUT = Path(__file__).parent.parent / "site" / "data" / "overfitting.json"
+OUT = Path(__file__).parent.parent / "site" / "data" / "under_overfitting.json"
 
 
 def main() -> None:

@@ -164,7 +164,7 @@
     const sampleEntries = Object.entries(samples);
 
     const thFeat = features.map(f => `<th>${FEAT_SHORT[f] || f}</th>`).join('');
-    const header = `<tr><th>Region</th>${thFeat}<th>Price</th><th></th></tr>`;
+    const header = `<tr><th>Region</th>${thFeat}<th>Predicted price</th><th></th></tr>`;
 
     const sampleRows = sampleEntries.map(([name, s], si) => {
       const color = DOT_COLORS[si] || '#e67e22';

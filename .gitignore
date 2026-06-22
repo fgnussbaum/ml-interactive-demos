@@ -20,10 +20,14 @@ CLAUDE.md
 docs/
 *.json
 # committed precomputed demo assets (single source of truth)
-!site/data/*.json
+!site/data/*.json # actually commit precomputed data artifacts
 _testing/
 _local/
 plots/
 *.png
 
 data/datasets/
+*.joblib
+*.htaccess
+*.env
+deploy.py

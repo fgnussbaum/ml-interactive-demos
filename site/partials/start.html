@@ -4,7 +4,7 @@
       <h1>Interactive ML Demos</h1>
       <p>Hands-on visualizations for core data science and machine learning concepts.</p>
       <p>Note: This site is experimental and not fully responsive. Use Browser Zoom to optimize display.</p>
-      <a class="start-about-link" href="#" data-demo="about" title="About &amp; Credits">ⓘ</a>
+      <a class="start-about-link" href="#about" data-demo="about" title="About &amp; Credits">ⓘ</a>
     </header>
 
     <div class="start-groups">
@@ -12,28 +12,28 @@
       <section class="start-group">
         <h2 class="start-group-heading start-group-heading--regression">Regression</h2>
         <div class="start-cards">
-          <a class="start-card start-card--regression" href="#" data-demo="regression">
-            <img class="start-card-thumb" src="thumbnails/regression.png" alt="">
+          <a class="start-card start-card--regression" href="#regression_lossfunctions" data-demo="regression_lossfunctions">
+            <img class="start-card-thumb" src="thumbnails/regression_lossfunctions.png" alt="">
             <div class="start-card-body">
               <div class="start-card-name">Loss Functions</div>
               <div class="start-card-desc">Draw your own points and fit lines in real time</div>
             </div>
           </a>
-          <a class="start-card start-card--regression" href="#" data-demo="gradient_descent">
+          <a class="start-card start-card--regression" href="#gradient_descent" data-demo="gradient_descent">
             <img class="start-card-thumb" src="thumbnails/gradient_descent.png" alt="">
             <div class="start-card-body">
               <div class="start-card-name">Gradient Descent</div>
               <div class="start-card-desc">Step through gradient descent on a regression problem</div>
             </div>
           </a>
-          <a class="start-card start-card--regression" href="#" data-demo="overfitting">
-            <img class="start-card-thumb" src="thumbnails/overfitting.png" alt="">
+          <a class="start-card start-card--regression" href="#under_overfitting" data-demo="under_overfitting">
+            <img class="start-card-thumb" src="thumbnails/under_overfitting.png" alt="">
             <div class="start-card-body">
               <div class="start-card-name">Under- &amp; Overfitting</div>
               <div class="start-card-desc">Explore how polynomial degree affects model fit</div>
             </div>
           </a>
-          <a class="start-card start-card--regression" href="#" data-demo="regularized_regression">
+          <a class="start-card start-card--regression" href="#regularized_regression" data-demo="regularized_regression">
             <img class="start-card-thumb" src="thumbnails/regularized_regression.png" alt="">
             <div class="start-card-body">
               <div class="start-card-name">Regularization</div>
@@ -46,28 +46,35 @@
       <section class="start-group">
         <h2 class="start-group-heading start-group-heading--classification">Classification</h2>
         <div class="start-cards">
-          <a class="start-card start-card--classification" href="#" data-demo="classification">
-            <img class="start-card-thumb" src="thumbnails/classification.png" alt="">
+          <a class="start-card start-card--classification" href="#classification_metrics" data-demo="classification_metrics">
+            <img class="start-card-thumb" src="thumbnails/classification_metrics.png" alt="">
             <div class="start-card-body">
               <div class="start-card-name">Threshold &amp; Metrics</div>
-              <div class="start-card-desc">Adjust a decision threshold and read the confusion matrix</div>
+              <div class="start-card-desc">Adjust a decision threshold and read classification metrics</div>
             </div>
           </a>
-          <a class="start-card start-card--classification" href="#" data-demo="decision_tree">
-            <img class="start-card-thumb" src="thumbnails/decision_tree.png" alt="">
+          <a class="start-card start-card--classification" href="#tree_models" data-demo="tree_models">
+            <img class="start-card-thumb" src="thumbnails/tree_models.png" alt="">
             <div class="start-card-body">
               <div class="start-card-name">Decision Trees</div>
               <div class="start-card-desc">Visualize tree splits and compare with a random forest</div>
             </div>
           </a>
-          <a class="start-card start-card--classification" href="#" data-demo="neural_network">
+          <a class="start-card start-card--classification" href="#logistic_regression" data-demo="logistic_regression">
+            <img class="start-card-thumb" src="thumbnails/logistic_regression.png" alt="">
+            <div class="start-card-body">
+              <div class="start-card-name">Logistic Regression</div>
+              <div class="start-card-desc">Understand the sigmoid function and cross-entropy loss</div>
+            </div>
+          </a>
+          <a class="start-card start-card--classification" href="#neural_network" data-demo="neural_network">
             <img class="start-card-thumb" src="thumbnails/neural_network.png" alt="">
             <div class="start-card-body">
               <div class="start-card-name">Neural Networks</div>
               <div class="start-card-desc">Build a network layer by layer and watch it learn non-linear boundaries</div>
             </div>
           </a>
-          <a class="start-card start-card--games" href="#" data-demo="classification_game">
+          <a class="start-card start-card--games" href="#classification_game" data-demo="classification_game">
             <img class="start-card-thumb" src="thumbnails/classification_game.png" alt="">
             <div class="start-card-body">
               <div class="start-card-name">Classification Game</div>
@@ -80,18 +87,25 @@
       <section class="start-group">
         <h2 class="start-group-heading start-group-heading--unsupervised">Unsupervised</h2>
         <div class="start-cards">
-          <a class="start-card start-card--unsupervised" href="#" data-demo="kmeans">
+          <a class="start-card start-card--unsupervised" href="#kmeans" data-demo="kmeans">
             <img class="start-card-thumb" src="thumbnails/kmeans.png" alt="">
             <div class="start-card-body">
               <div class="start-card-name">K-Means Clustering</div>
               <div class="start-card-desc">Step through k-means and evaluate with elbow and silhouette</div>
             </div>
           </a>
-          <a class="start-card start-card--unsupervised" href="#" data-demo="anomaly_detection">
+          <a class="start-card start-card--unsupervised" href="#anomaly_detection" data-demo="anomaly_detection">
             <img class="start-card-thumb" src="thumbnails/anomaly_detection.png" alt="">
             <div class="start-card-body">
               <div class="start-card-name">Anomaly Detection</div>
               <div class="start-card-desc">Compare statistical baseline and isolation forest</div>
+            </div>
+          </a>
+          <a class="start-card start-card--unsupervised" href="#autoencoders" data-demo="autoencoders">
+            <img class="start-card-thumb" src="thumbnails/autoencoders.png" alt="">
+            <div class="start-card-body">
+              <div class="start-card-name">Autoencoders</div>
+              <div class="start-card-desc">Compress images through a bottleneck, then use autoencoders for anomaly detection</div>
             </div>
           </a>
         </div>
@@ -100,7 +114,7 @@
       <section class="start-group">
         <h2 class="start-group-heading start-group-heading--unsupervised">Explainability</h2>
         <div class="start-cards">
-          <a class="start-card start-card--unsupervised" href="#" data-demo="shapley">
+          <a class="start-card start-card--unsupervised" href="#shapley" data-demo="shapley">
             <img class="start-card-thumb" src="thumbnails/shapley.png" alt="">
             <div class="start-card-body">
               <div class="start-card-name">Shapley Values</div>

@@ -73,25 +73,24 @@
   width: clamp(80px, 7vw, 120px);
 }
 
-/* ── Main workspace: two-column ─────────────────────────────────── */
+/* ── Main workspace ──────────────────────────────────────────────── */
 .nn-main-panel {
   overflow: hidden;
 }
 
 .nn-workspace {
-  display: grid;
-  grid-template-columns: 1fr 260px;
-  gap: 1.4rem;
-  margin-top: 0.75rem;
-  align-items: start;
-}
-
-/* ── Left column ─────────────────────────────────────────────────── */
-.nn-left {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  min-width: 0;
+  margin-top: 0.75rem;
+}
+
+/* ── Diagram + boundary side by side ─────────────────────────────── */
+.nn-diagram-row {
+  display: flex;
+  gap: 1.4rem;
+  align-items: flex-start;
+  align-self: flex-start;
 }
 
 .nn-arch-controls {
@@ -103,12 +102,15 @@
 
 /* ── Network diagram container ───────────────────────────────────── */
 .nn-network-diagram {
-  --nn-head-h: 64px;             /* reserved zone above the top-neuron line */
+  --nn-head-h: 58px;             /* reserved zone above the top-neuron line */
   display: flex;
   align-items: flex-start;       /* top-align every column */
   justify-content: space-between;
-  width: 100%;
-  padding: 0 0 0.5rem;
+  width: 640px;
+  min-width: 320px;
+  max-width: 640px;
+  flex-shrink: 1;
+  padding: 10px 0 0.5rem;
   min-height: 160px;
   position: relative;
 }
@@ -174,10 +176,10 @@
 
 .nn-neuron-btn,
 .nn-bracket-btn {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   padding: 0;
-  font-size: 1rem;
+  font-size: 0.85rem;
   line-height: 1;
   border: 1px solid #aaa;
   background: #fafafa;
@@ -218,7 +220,7 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  padding: 0 4px 3px;
+  padding: 0 4px 8px;
   font-size: 0.82rem;
   color: #555;
   pointer-events: auto;
@@ -277,13 +279,21 @@
   animation-play-state: running;
 }
 
-/* ── Training controls ───────────────────────────────────────────── */
+/* ── Training controls row: sliders/buttons left, loss chart right ── */
+.nn-train-row {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  align-self: flex-start;
+  border-top: 1px solid #eee;
+  padding-top: 0.6rem;
+}
+
 .nn-train-controls {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  border-top: 1px solid #eee;
-  padding-top: 0.6rem;
+  flex-shrink: 0;
 }
 
 .nn-btn-row {
@@ -298,15 +308,9 @@
   color: #444;
 }
 
-/* ── Right column ────────────────────────────────────────────────── */
-.nn-right {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  min-width: 0;
-}
-
 .nn-boundary-wrap {
+  width: 260px;
+  flex-shrink: 0;
   overflow: hidden;
 }
 
@@ -319,5 +323,7 @@
 }
 
 .nn-loss-wrap {
+  width: 260px;
+  flex-shrink: 0;
   overflow: hidden;
 }

@@ -1,0 +1,133 @@
+<section id="demo-autoencoders" class="demo-section">
+  <h2>Autoencoders</h2>
+  <aside class="callout-label">
+    Can a network squeeze 784 pixel values down to just 2 numbers and still reconstruct a piece of clothing? And can the same "bottleneck" be used to spot something it has never seen before (anomaly detection)?<br>
+    Fashion-MNIST &nbsp;·&nbsp; 3,000 images &nbsp;·&nbsp; 10 clothing categories &nbsp;·&nbsp; 28&times;28 greyscale
+  </aside>
+
+  <!-- Panel 1: The Data (Hook) -->
+  <div class="panel">
+    <span class="panel-title">1 · The Data</span>
+    <p class="ae-sub">One example from each of the 10 categories. Every image is 784 pixel values (28&times;28).</p>
+    <div id="ae-data-row" class="ae-img-strip"></div>
+  </div>
+
+  <!-- Panel 2: Compress & Reconstruct (Exploration + Aha) -->
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-title">2 · Compress &amp; Reconstruct</span>
+      <div class="ae-controls">
+        <span class="ae-ctrl-group">
+          <span class="ae-ctrl-label">Bottleneck:</span>
+          <span id="ae-bn-buttons" class="ae-btn-row"></span>
+        </span>
+        <span class="ae-ctrl-group">
+          <span class="ae-ctrl-label">Depth:</span>
+          <span id="ae-depth-buttons" class="ae-btn-row"></span>
+        </span>
+      </div>
+    </div>
+
+    <aside class="callout-label">
+      Models are pre-trained on the 3,000 images. Picking a bottleneck size or depth just loads a different pre-trained model.
+    </aside>
+
+    <div class="ae-stats">
+      <span class="ae-stat"><span class="ae-stat-val" id="ae-compression">784 &rarr; 2</span><span class="ae-stat-lbl">compression (392&times;)</span></span>
+      <span class="ae-stat"><span class="ae-stat-val" id="ae-params">—</span><span class="ae-stat-lbl">trainable parameters</span></span>
+      <span class="ae-stat"><span class="ae-stat-val" id="ae-mse">0.0000</span><span class="ae-stat-lbl">reconstruction MSE</span></span>
+    </div>
+
+    <div class="ae-main">
+      <div class="ae-arch-col">
+        <span class="ae-col-head">Network architecture</span>
+        <div id="ae-arch" class="ae-arch-plot"></div>
+      </div>
+      <div class="ae-results-col">
+        <span class="ae-col-head">Original &middot; reconstruction &middot; error</span>
+        <div id="ae-recon-grid" class="ae-img-grid"></div>
+        <div class="ae-colorbar">
+          <span class="ae-colorbar-cap">Per-pixel error (uniform scale - compare across configs)</span>
+          <div class="ae-colorbar-row">
+            <span>0</span>
+            <div class="ae-colorbar-grad"></div>
+            <span>&ge;&thinsp;150</span>
+          </div>
+        </div>
+        <div class="ae-reveal-row ae-reveal-row--inline">
+          <button id="ae-btn-latent" class="btn-reveal">Look inside the latent space ▼</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Latent space (collapsible) -->
+  <div id="ae-latent-panel" class="panel hidden">
+    <span class="panel-title">Inside the latent space</span>
+    <aside class="callout-label">
+      Both plots show the 3,000 images positioned by what the encoder learned, coloured by true category (never used during training). Plots update with the bottleneck and depth controls above.
+    </aside>
+    <div class="ae-latent-cols">
+      <div class="ae-latent-col">
+        <span class="ae-col-head">First two bottleneck features (exact)</span>
+        <span class="ae-sub">Dimensions 0 and 1 of the bottleneck. Ignores any other bottleneck dimensions.</span>
+        <div id="ae-latent-feat2"></div>
+      </div>
+      <div class="ae-latent-col">
+        <span class="ae-col-head">t-SNE of the full bottleneck</span>
+        <span class="ae-sub">T-SNE 2D projection of all bottleneck dimensions. T-SNE intuitively "preserves" clusters.</span>
+        <div id="ae-latent-tsne"></div>
+      </div>
+    </div>
+    <div id="ae-latent-legend" class="ae-latent-legend"></div>
+  </div>
+
+  <div class="ae-reveal-row">
+    <button id="ae-btn-reveal" class="btn-reveal">What if the network had never seen one of the categories? Reveal anomaly detection ▼</button>
+  </div>
+
+  <!-- Panel 3: Anomaly Detection -->
+  <div id="ae-anomaly-panel" class="panel hidden">
+    <span class="panel-title">3 · Anomaly Detection</span>
+    <aside class="callout-label">
+      This autoencoder was pre-trained on every category except <strong>Bag</strong> (bottleneck 8, medium depth). A high reconstruction error means "I have never learned to compress this" - the anomaly signal.
+    </aside>
+
+    <div class="ae-stats">
+      <span class="ae-stat"><span class="ae-stat-val" id="ae-recall">—</span><span class="ae-stat-lbl">recall (Bags caught)</span></span>
+      <span class="ae-stat"><span class="ae-stat-val" id="ae-fpr">—</span><span class="ae-stat-lbl">false-positive rate</span></span>
+      <span class="ae-stat"><span class="ae-stat-val" id="ae-normal-mse">—</span><span class="ae-stat-lbl">mean MSE, clothing</span></span>
+      <span class="ae-stat"><span class="ae-stat-val" id="ae-anom-mse">—</span><span class="ae-stat-lbl">mean MSE, Bags</span></span>
+    </div>
+
+    <div class="ae-anom-main">
+      <div class="ae-anom-hist-col">
+        <span class="ae-col-head">Reconstruction error distribution</span>
+        <div id="ae-anomaly-hist"></div>
+        <aside class="callout-label">
+          Left peak: clothing the network knows, reconstructed crisply. Right peak: Bags it has never seen, reconstructed poorly. The dashed line starts at the 95th-percentile of normal errors. Use the slider to move it and watch recall and false-positive rate trade off.
+        </aside>
+      </div>
+
+      <div class="ae-anom-grids-col">
+        <div class="ae-anom-grid-block">
+          <span class="ae-col-head">Bags (anomaly) - worst reconstructed</span>
+          <div id="ae-anom-grid-bag" class="ae-anom-grid"></div>
+        </div>
+        <div class="ae-anom-grid-block">
+          <span class="ae-col-head">Clothing (normal) - best reconstructed</span>
+          <div id="ae-anom-grid-normal" class="ae-anom-grid"></div>
+        </div>
+        <div class="ae-colorbar">
+          <span class="ae-colorbar-cap">Per-pixel error (same scale as Panel 2 - Bags glow red, clothing stays pale)</span>
+          <div class="ae-colorbar-row">
+            <span>0</span>
+            <div class="ae-colorbar-grad"></div>
+            <span>&ge;&thinsp;150</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

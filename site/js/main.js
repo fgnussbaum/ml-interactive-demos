@@ -8,20 +8,22 @@
 
 const NAV = [
   { category: 'Regression', open: true, demos: [
-    ['regression', 'Loss Functions'],
+    ['regression_lossfunctions', 'Loss Functions'],
     ['gradient_descent', 'Gradient Descent'],
-    ['overfitting', 'Under- & Overfitting'],
+    ['under_overfitting', 'Under- & Overfitting'],
     ['regularized_regression', 'Regularization'],
   ] },
   { category: 'Classification', open: false, demos: [
-    ['classification', 'Treshold & Metrics'],
-    ['decision_tree', 'Decision Trees'],
+    ['classification_metrics', 'Treshold & Metrics'],
+    ['tree_models', 'Decision Trees'],
+    ['logistic_regression', 'Logistic Regression'],
     ['neural_network', 'Neural Networks'],
     ['classification_game', 'Classification Game'],
   ] },
   { category: 'Unsupervised', open: false, demos: [
     ['kmeans', 'K-Means Clustering'],
     ['anomaly_detection', 'Anomaly Detection'],
+    ['autoencoders', 'Autoencoders'],
   ] },
   { category: 'Explainability', open: false, demos: [
     ['shapley', 'Shapley Values'],
@@ -87,7 +89,7 @@ sidebar.innerHTML =
   NAV.map(({ category, open, demos }) => {
     const isOpen = category in _navState ? _navState[category] : open;
     return `<li><details data-cat="${category}"${isOpen ? ' open' : ''}><summary>${category}</summary><ul>` +
-      demos.map(([id, label]) => `<li><a href="#" data-demo="${id}">${label}</a></li>`).join('') +
+      demos.map(([id, label]) => `<li><a href="#${id}" data-demo="${id}">${label}</a></li>`).join('') +
       '</ul></details></li>';
   }).join('') +
   '</ul>';
@@ -128,13 +130,14 @@ const loaded  = new Set();
 
 async function loadDemo(name) {
   if (loaded.has(name)) return;
-  await _loadCss(`css/${name}.css`);
-  const html = await fetch(`partials/${name}.html`).then(r => r.text());
+  const needsScript = name !== 'start' && name !== 'about';
+  const [html] = await Promise.all([
+    fetch(`partials/${name}.html`).then(r => r.text()),
+    _loadCss(`css/${name}.css`),
+    needsScript ? _loadPlotly() : Promise.resolve(),
+  ]);
   content.insertAdjacentHTML('beforeend', html);
-  if (name !== 'start' && name !== 'about') {
-    await _loadPlotly();  // demo scripts assume Plotly is already global
-    await _loadScript(`js/demos/${name}.js`);
-  }
+  if (needsScript) await _loadScript(`js/demos/${name}.js`);
   loaded.add(name);
 }
 
@@ -180,6 +183,7 @@ window.addEventListener('hashchange', () => activateDemo(demoFromHash()));
   // The start page is always loaded (cheap) so its version banner is ready whenever
   // the user lands on it, regardless of the initial hash target.
   await loadDemo('start');
+  _loadPlotly().catch(() => {});  // start early; memoized, so loadDemo awaits the same promise
   const versionRaw = await fetch('version.ini').then(r => r.text()).catch(() => '');
   const meta = Object.fromEntries(
     versionRaw.trim().split('\n')
@@ -194,8 +198,4 @@ window.addEventListener('hashchange', () => activateDemo(demoFromHash()));
   const impressumEl = document.getElementById('start-impressum');
   if (impressumEl) impressumEl.hidden = meta.impressum !== 'true';
   await activateDemo(demoFromHash());  // deep-link target, or start when no/unknown hash
-  // Prefetch Plotly in the background now that the start page is visible, so it's
-  // usually warm by the time the user opens a demo. Failure here is harmless —
-  // loadDemo() awaits the same memoized promise and surfaces real errors.
-  _loadPlotly().catch(() => {});
 })();
